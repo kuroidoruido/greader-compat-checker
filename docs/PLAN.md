@@ -143,7 +143,7 @@ La table ne doit PAS contenir de règles contradictoires silencieusement fusionn
    majoritaire/attendue par les clients, et l'écart est un warning pour le serveur
    minoritaire), soit (b) une décision de règle explicite si une seule lecture est
    correcte (ex: une source est buguée, le démontrer en citant les autres).
-3. Produire un document tables/conflicts.md qui liste chaque contradiction trouvée,
+3. Produire un document docs/tables/conflicts.md qui liste chaque contradiction trouvée,
    les positions de chaque source, et la décision prise (règle retenue ou divergence).
    Les contradictions non résolues sont soumises à ma décision.
 4. Critère d'acceptation de la table : zéro règle contradictoire non documentée ;
@@ -251,7 +251,7 @@ Chaque dossier target/ contient son README avec les commandes exactes pour repro
 ## 8. Démarrage
 
 1. Fetch et lecture des sources (section 1) : raw.githubusercontent.com pour les fichiers Go.
-2. Produire la table de règles + divergences connues + tables/conflicts.md (sections 5 et
+2. Produire la table de règles + divergences connues + docs/tables/conflicts.md (sections 5 et
    5.1) et me la faire valider, contradictions résolues ou soumises à décision.
 3. Workspace Rust : lib (client, fixtures, rules, runner, report) + bin (CLI).
 4. Tests unitaires de la lib (fixtures servies, client, parsing) + tests d'intégration
