@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "label": "chyroc/greader (ghcr.io/chyroc/greader:latest)",
+    "base_url": "http://127.0.0.1:37007",
+    "mode": "full",
+    "date": "2026-11-28T19:09:44Z",
+    "fixture_port": 0,
+    "filter": []
+  },
+  "results": [
+    {
+      "rule_id": "AUTH-01",
+      "category": "auth",
+      "status": "pass",
+      "detail": "200 text/plain, SID/LSID/Auth present (Auth=admin/23…)"
+    },
+    {
+      "rule_id": "AUTH-02",
+      "category": "auth",
+      "status": "pass",
+      "detail": "Auth value recovered whole via split on first '=' (46 chars)"
+    },
+    {
+      "rule_id": "AUTH-03",
+      "category": "auth",
+      "status": "pass",
+      "detail": "SID, LSID and Auth keys all present"
+    },
+    {
+      "rule_id": "AUTH-04",
+      "category": "auth",
+      "status": "warning",
+      "detail": "bad credentials -> 400 (rule: 401; clients re-login on 401/403)",
+      "divergence": "DIV-01"
+    },
+    {
+      "rule_id": "AUTH-05",
+      "category": "auth",
+      "status": "warning",
+      "detail": "output=json login answered text/plain (rule: JSON {SID,LSID,Auth}); clients fall back to text parsing",
+      "divergence": "DIV-35"
+    },
+    {
+      "rule_id": "AUTH-06",
+      "category": "auth",
+      "status": "warning",
+      "detail": "Email match is case-SENSITIVE (upper email -> 400); rule: case-insensitive Email, exact Passwd",
+      "divergence": "DIV-33"
+    },
+    {
+      "rule_id": "AUTH-07",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: with valid header -> 404 (expected 200)"
+    },
+    {
+      "rule_id": "AUTH-08",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: lowercase header name -> 404 (expected 200)"
+    },
+    {
+      "rule_id": "AUTH-09",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: missing -> 404, wrong -> 404 (expected 401/401)"
+    },
+    {
+      "rule_id": "AUTH-10",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: expected 401, got 404"
+    },
+    {
+      "rule_id": "AUTH-11",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: GET with T param -> 404 (expected 401: GET must not auth via T)"
+    },
+    {
+      "rule_id": "AUTH-12",
+      "category": "auth",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "AUTH-13",
+      "category": "auth",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "AUTH-14",
+      "category": "auth",
+      "status": "warning",
+      "detail": "token is 57-char 'Z'-padded (rule: raw non-empty token)",
+      "divergence": "DIV-03"
+    },
+    {
+      "rule_id": "AUTH-15",
+      "category": "auth",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: user-info -> 404"
+    },
+    {
+      "rule_id": "SUBS-01",
+      "category": "subs",
+      "status": "pass",
+      "detail": "200 application/json, subscriptions array (3 feeds)"
+    },
+    {
+      "rule_id": "SUBS-02",
+      "category": "subs",
+      "status": "pass",
+      "detail": "3 subscriptions with feed/ ids, string fields, categories"
+    },
+    {
+      "rule_id": "SUBS-03",
+      "category": "subs",
+      "status": "pass",
+      "detail": "no output param -> still JSON"
+    },
+    {
+      "rule_id": "SUBS-04",
+      "category": "subs",
+      "status": "fail",
+      "detail": "quickadd(invalid) -> 400 (expected 200 with numResults:0)"
+    },
+    {
+      "rule_id": "SUBS-09",
+      "category": "subs",
+      "status": "pass",
+      "detail": "tag/list JSON, 2 tags, starred present"
+    },
+    {
+      "rule_id": "SUBS-10",
+      "category": "subs",
+      "status": "warning",
+      "detail": "missing system tags [\"read\", \"reading-list\", \"kept-unread\"] in tag/list",
+      "divergence": "DIV-08"
+    },
+    {
+      "rule_id": "SUBS-11",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: unread-count -> 404"
+    },
+    {
+      "rule_id": "SUBS-12",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: all=1 -> 404"
+    },
+    {
+      "rule_id": "SUBS-15",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: export -> 404"
+    },
+    {
+      "rule_id": "SUBS-17",
+      "category": "subs",
+      "status": "warning",
+      "detail": "/reader/api/0/subscription/list: no ETag header; /reader/api/0/tag/list: no ETag header",
+      "divergence": "DIV-31"
+    },
+    {
+      "rule_id": "STREAM-01",
+      "category": "streams",
+      "status": "pass",
+      "detail": "itemRefs ok, 45 decimal ids"
+    },
+    {
+      "rule_id": "STREAM-02",
+      "category": "limits",
+      "status": "pass",
+      "detail": "n=10000 accepted, 45 ids"
+    },
+    {
+      "rule_id": "STREAM-03",
+      "category": "streams",
+      "status": "warning",
+      "detail": "r=o returned same set but not reversed order",
+      "divergence": "DIV-11"
+    },
+    {
+      "rule_id": "STREAM-04",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: contents user/-/state/com.google/reading-list -> 404"
+    },
+    {
+      "rule_id": "STREAM-05",
+      "category": "streams",
+      "status": "pass",
+      "detail": "xt=read excludes nothing while all unread (45 ids)"
+    },
+    {
+      "rule_id": "STREAM-06",
+      "category": "streams",
+      "status": "fail",
+      "detail": "it=starred -> 45 ids but nothing starred"
+    },
+    {
+      "rule_id": "STREAM-07",
+      "category": "streams",
+      "status": "fail",
+      "detail": "n=5 did not emit a continuation cursor"
+    },
+    {
+      "rule_id": "STREAM-08",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: GET -> 404, POST -> 404"
+    },
+    {
+      "rule_id": "STREAM-09",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: contents user/-/state/com.google/reading-list -> 404"
+    },
+    {
+      "rule_id": "STREAM-10",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: contents user/-/state/com.google/reading-list -> 404"
+    },
+    {
+      "rule_id": "STREAM-11",
+      "category": "streams",
+      "status": "pass",
+      "detail": "no continuation when page not full (45 ids < n=1000)"
+    },
+    {
+      "rule_id": "STREAM-12",
+      "category": "streams",
+      "status": "pass",
+      "detail": "all stream forms accepted (reading-list, starred, user/<id>/, feed/, label/)"
+    },
+    {
+      "rule_id": "STREAM-13",
+      "category": "streams",
+      "status": "pass",
+      "detail": "reading-list -> 45 items (all)"
+    },
+    {
+      "rule_id": "STREAM-14",
+      "category": "streams",
+      "status": "pass",
+      "detail": "unknown streams -> 200 with empty itemRefs"
+    },
+    {
+      "rule_id": "STREAM-15",
+      "category": "streams",
+      "status": "pass",
+      "detail": "read stream empty while nothing read (read-only semantics)"
+    },
+    {
+      "rule_id": "ITEMS-01",
+      "category": "items",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/stream/items/contents?output=json: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "ITEMS-02",
+      "category": "ids",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — i=1: HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/stream/items/contents?output=json: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "ITEMS-03",
+      "category": "items",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: contents user/-/state/com.google/reading-list -> 404"
+    },
+    {
+      "rule_id": "ITEMS-04",
+      "category": "ids",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: contents user/-/state/com.google/reading-list -> 404"
+    },
+    {
+      "rule_id": "EDIT-07",
+      "category": "edit",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "LIMITS-01",
+      "category": "limits",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: GET on write endpoint -> 404 (expected 405)"
+    },
+    {
+      "rule_id": "LIMITS-02",
+      "category": "limits",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "CORS-01",
+      "category": "cors",
+      "status": "warning",
+      "detail": "missing ACAO:*: subscription/list ACAO=None; ClientLogin ACAO=None",
+      "divergence": "DIV-19"
+    },
+    {
+      "rule_id": "CORS-02",
+      "category": "cors",
+      "status": "warning",
+      "detail": "OPTIONS pre-auth -> 404 (rule: 204 before auth)",
+      "divergence": "DIV-20"
+    },
+    {
+      "rule_id": "FMT-01",
+      "category": "formats",
+      "status": "pass",
+      "detail": "output=json -> application/json; charset=UTF-8 + JSON body"
+    },
+    {
+      "rule_id": "FMT-02",
+      "category": "formats",
+      "status": "pass",
+      "detail": "JSON body: no HTML escaping, no escaped slashes"
+    },
+    {
+      "rule_id": "FMT-03",
+      "category": "formats",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: POST subscription/list -> 404 (read endpoints should answer POST)"
+    },
+    {
+      "rule_id": "FMT-04",
+      "category": "formats",
+      "status": "warning",
+      "detail": "unknown endpoint -> 404 (rule: 200, no 5xx)",
+      "divergence": "DIV-21"
+    },
+    {
+      "rule_id": "SUBS-05",
+      "category": "subs",
+      "status": "fail",
+      "detail": "ac=subscribe -> 200 body \"\""
+    },
+    {
+      "rule_id": "SUBS-06",
+      "category": "subs",
+      "status": "fail",
+      "detail": "ac=unsubscribe -> 200 body \"\""
+    },
+    {
+      "rule_id": "SUBS-07",
+      "category": "subs",
+      "status": "fail",
+      "detail": "ac=edit -> 200 body \"\""
+    },
+    {
+      "rule_id": "SUBS-08",
+      "category": "subs",
+      "status": "fail",
+      "detail": "a=label -> 200 body \"\""
+    },
+    {
+      "rule_id": "SUBS-13",
+      "category": "subs",
+      "status": "fail",
+      "detail": "rename-tag -> 200 body \"\""
+    },
+    {
+      "rule_id": "SUBS-14",
+      "category": "subs",
+      "status": "fail",
+      "detail": "disable-tag -> 200/200 bodies \"\"/\"\""
+    },
+    {
+      "rule_id": "SUBS-16",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: import -> 404 body \"404 page not found\""
+    },
+    {
+      "rule_id": "EDIT-01",
+      "category": "edit",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "EDIT-02",
+      "category": "edit",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "EDIT-03",
+      "category": "edit",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "EDIT-04",
+      "category": "edit",
+      "status": "fail",
+      "detail": "star ops: after_a=false after_r=true"
+    },
+    {
+      "rule_id": "EDIT-05",
+      "category": "edit",
+      "status": "fail",
+      "detail": "connection failed even after 1 retry — HTTP transport error after 1 retry: http://127.0.0.1:37007/api/greader/reader/api/0/edit-tag: Network Error: Unexpected EOF"
+    },
+    {
+      "rule_id": "EDIT-06",
+      "category": "edit",
+      "status": "fail",
+      "detail": "kept-unread inversion: after_a unread=true, after_r read=false"
+    },
+    {
+      "rule_id": "EDIT-08",
+      "category": "edit",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: mark-all-as-read -> 404 \"404 page not found\""
+    },
+    {
+      "rule_id": "EDIT-09",
+      "category": "edit",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: mark-all-as-read tsµs -> 404 \"404 page not found\""
+    },
+    {
+      "rule_id": "EDIT-10",
+      "category": "edit",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: feed/1 -> 404; user/-/label/compat-test -> 404; user/-/state/com.google/reading-list -> 404; user/-/state/com.google/starred -> 404"
+    }
+  ],
+  "categories": [
+    {
+      "category": "auth",
+      "pass": 3,
+      "warning": 4,
+      "fail": 8,
+      "error": 0,
+      "skip": 0,
+      "score": 20.0
+    },
+    {
+      "category": "subs",
+      "pass": 4,
+      "warning": 2,
+      "fail": 11,
+      "error": 0,
+      "skip": 0,
+      "score": 23.529411764705884
+    },
+    {
+      "category": "streams",
+      "pass": 7,
+      "warning": 1,
+      "fail": 6,
+      "error": 0,
+      "skip": 0,
+      "score": 50.0
+    },
+    {
+      "category": "limits",
+      "pass": 1,
+      "warning": 0,
+      "fail": 2,
+      "error": 0,
+      "skip": 0,
+      "score": 33.333333333333336
+    },
+    {
+      "category": "items",
+      "pass": 0,
+      "warning": 0,
+      "fail": 2,
+      "error": 0,
+      "skip": 0,
+      "score": 0.0
+    },
+    {
+      "category": "ids",
+      "pass": 0,
+      "warning": 0,
+      "fail": 2,
+      "error": 0,
+      "skip": 0,
+      "score": 0.0
+    },
+    {
+      "category": "edit",
+      "pass": 0,
+      "warning": 0,
+      "fail": 10,
+      "error": 0,
+      "skip": 0,
+      "score": 0.0
+    },
+    {
+      "category": "cors",
+      "pass": 0,
+      "warning": 2,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 0.0
+    },
+    {
+      "category": "formats",
+      "pass": 2,
+      "warning": 1,
+      "fail": 1,
+      "error": 0,
+      "skip": 0,
+      "score": 50.0
+    }
+  ],
+  "totals": {
+    "category": "all",
+    "pass": 17,
+    "warning": 10,
+    "fail": 42,
+    "error": 0,
+    "skip": 0,
+    "score": 24.63768115942029
+  }
+}

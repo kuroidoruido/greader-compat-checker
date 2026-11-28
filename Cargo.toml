@@ -2,5 +2,18 @@
 name = "greader-compat-checker"
 version = "0.1.0"
 edition = "2024"
+description = "Autonomous black-box conformance test suite for the Google Reader (GReader) API"
+license = "MIT"
+
+[lib]
+name = "greader_compat_checker"
+path = "src/lib.rs"
+
+[[bin]]
+name = "greader-compat-checker"
+path = "src/main.rs"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"

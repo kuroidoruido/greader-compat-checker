@@ -1,0 +1,530 @@
+{
+  "meta": {
+    "label": "Miniflux (miniflux/miniflux:latest)",
+    "base_url": "http://127.0.0.1:54033",
+    "mode": "full",
+    "date": "2026-11-28T19:05:24Z",
+    "fixture_port": 0,
+    "filter": []
+  },
+  "results": [
+    {
+      "rule_id": "AUTH-01",
+      "category": "auth",
+      "status": "pass",
+      "detail": "200 text/plain, SID/LSID/Auth present (Auth=greader/…)"
+    },
+    {
+      "rule_id": "AUTH-02",
+      "category": "auth",
+      "status": "pass",
+      "detail": "Auth value recovered whole via split on first '=' (72 chars)"
+    },
+    {
+      "rule_id": "AUTH-03",
+      "category": "auth",
+      "status": "pass",
+      "detail": "SID, LSID and Auth keys all present"
+    },
+    {
+      "rule_id": "AUTH-04",
+      "category": "auth",
+      "status": "pass",
+      "detail": "bad credentials -> 401"
+    },
+    {
+      "rule_id": "AUTH-05",
+      "category": "auth",
+      "status": "pass",
+      "detail": "output=json -> JSON with SID/LSID/Auth"
+    },
+    {
+      "rule_id": "AUTH-06",
+      "category": "auth",
+      "status": "warning",
+      "detail": "Email match is case-SENSITIVE (upper email -> 401); rule: case-insensitive Email, exact Passwd",
+      "divergence": "DIV-33"
+    },
+    {
+      "rule_id": "AUTH-07",
+      "category": "auth",
+      "status": "pass",
+      "detail": "protected GET with GoogleLogin header -> 200"
+    },
+    {
+      "rule_id": "AUTH-08",
+      "category": "auth",
+      "status": "pass",
+      "detail": "lowercase 'authorization' header accepted"
+    },
+    {
+      "rule_id": "AUTH-09",
+      "category": "auth",
+      "status": "pass",
+      "detail": "missing token -> 401, wrong token -> 401"
+    },
+    {
+      "rule_id": "AUTH-10",
+      "category": "auth",
+      "status": "pass",
+      "detail": "401 has bad-token header + Unauthorized body"
+    },
+    {
+      "rule_id": "AUTH-11",
+      "category": "auth",
+      "status": "pass",
+      "detail": "GET with T in query but no header -> 401"
+    },
+    {
+      "rule_id": "AUTH-12",
+      "category": "auth",
+      "status": "warning",
+      "detail": "padded T -> 401: server does not trim T (rule: T trimmed)",
+      "divergence": "DIV-34"
+    },
+    {
+      "rule_id": "AUTH-13",
+      "category": "auth",
+      "status": "warning",
+      "detail": "write with valid header but T=x -> 401 (server requires T on POST and ignores header)",
+      "divergence": "DIV-06"
+    },
+    {
+      "rule_id": "AUTH-14",
+      "category": "auth",
+      "status": "pass",
+      "detail": "200 text token, 72 chars"
+    },
+    {
+      "rule_id": "AUTH-15",
+      "category": "auth",
+      "status": "pass",
+      "detail": "user-info JSON has string userId/userName/userProfileId/userEmail"
+    },
+    {
+      "rule_id": "SUBS-01",
+      "category": "subs",
+      "status": "pass",
+      "detail": "200 application/json, subscriptions array (3 feeds)"
+    },
+    {
+      "rule_id": "SUBS-02",
+      "category": "subs",
+      "status": "pass",
+      "detail": "3 subscriptions with feed/ ids, string fields, categories"
+    },
+    {
+      "rule_id": "SUBS-03",
+      "category": "subs",
+      "status": "warning",
+      "detail": "no output param -> HTTP 400 (rule: JSON by default)",
+      "divergence": "DIV-07"
+    },
+    {
+      "rule_id": "SUBS-04",
+      "category": "subs",
+      "status": "fail",
+      "detail": "quickadd(valid) -> 500 (expected 200); quickadd(invalid) -> 500 (expected 200 with numResults:0)"
+    },
+    {
+      "rule_id": "SUBS-09",
+      "category": "subs",
+      "status": "pass",
+      "detail": "tag/list JSON, 2 tags, starred present"
+    },
+    {
+      "rule_id": "SUBS-10",
+      "category": "subs",
+      "status": "warning",
+      "detail": "missing system tags [\"read\", \"reading-list\", \"kept-unread\"] in tag/list",
+      "divergence": "DIV-08"
+    },
+    {
+      "rule_id": "SUBS-11",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (unread-count endpoint absent: 200 [])"
+    },
+    {
+      "rule_id": "SUBS-12",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (unread-count endpoint absent: 200 [])"
+    },
+    {
+      "rule_id": "SUBS-15",
+      "category": "subs",
+      "status": "fail",
+      "detail": "not implemented (subscription/export endpoint absent: 200 [])"
+    },
+    {
+      "rule_id": "SUBS-17",
+      "category": "subs",
+      "status": "warning",
+      "detail": "/reader/api/0/subscription/list: no ETag header; /reader/api/0/tag/list: no ETag header",
+      "divergence": "DIV-31"
+    },
+    {
+      "rule_id": "STREAM-01",
+      "category": "streams",
+      "status": "pass",
+      "detail": "itemRefs ok, 24 decimal ids"
+    },
+    {
+      "rule_id": "STREAM-02",
+      "category": "limits",
+      "status": "pass",
+      "detail": "n=10000 accepted, 24 ids"
+    },
+    {
+      "rule_id": "STREAM-03",
+      "category": "streams",
+      "status": "pass",
+      "detail": "r=o reverses the default (newest-first) order"
+    },
+    {
+      "rule_id": "STREAM-04",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (stream/contents endpoint absent (ot/nt verified via ids only))"
+    },
+    {
+      "rule_id": "STREAM-05",
+      "category": "streams",
+      "status": "pass",
+      "detail": "xt=read excludes nothing while all unread (24 ids)"
+    },
+    {
+      "rule_id": "STREAM-06",
+      "category": "streams",
+      "status": "fail",
+      "detail": "it=starred -> 24 ids but nothing starred"
+    },
+    {
+      "rule_id": "STREAM-07",
+      "category": "streams",
+      "status": "pass",
+      "detail": "continuation '5' -> disjoint page of 5 ids; c=0 = first page"
+    },
+    {
+      "rule_id": "STREAM-08",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (stream/contents/<stream> endpoint absent: server answers 200 [])"
+    },
+    {
+      "rule_id": "STREAM-09",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (stream/contents endpoint absent)"
+    },
+    {
+      "rule_id": "STREAM-10",
+      "category": "streams",
+      "status": "fail",
+      "detail": "not implemented (stream/contents endpoint absent)"
+    },
+    {
+      "rule_id": "STREAM-11",
+      "category": "streams",
+      "status": "pass",
+      "detail": "no continuation when page not full (24 ids < n=1000)"
+    },
+    {
+      "rule_id": "STREAM-12",
+      "category": "streams",
+      "status": "warning",
+      "detail": "user/<numeric-id>/... not equivalent to user/-/... (500); rule: user/<any>/ == user/-",
+      "divergence": "DIV-23"
+    },
+    {
+      "rule_id": "STREAM-13",
+      "category": "streams",
+      "status": "pass",
+      "detail": "reading-list -> 24 items (all)"
+    },
+    {
+      "rule_id": "STREAM-14",
+      "category": "streams",
+      "status": "fail",
+      "detail": "unknown stream user/-/label/does-not-exist-xyz -> items/ids user/-/label/does-not-exist-xyz -> 500, expected 200 empty"
+    },
+    {
+      "rule_id": "STREAM-15",
+      "category": "streams",
+      "status": "pass",
+      "detail": "read stream empty while nothing read (read-only semantics)"
+    },
+    {
+      "rule_id": "ITEMS-01",
+      "category": "items",
+      "status": "pass",
+      "detail": "POST items/contents with 3 repeated i= -> 3 items"
+    },
+    {
+      "rule_id": "ITEMS-02",
+      "category": "ids",
+      "status": "pass",
+      "detail": "i accepted in all 3 forms (decimal, bare hex, tag:.../item/<hex>), same item returned"
+    },
+    {
+      "rule_id": "ITEMS-03",
+      "category": "items",
+      "status": "fail",
+      "detail": "not implemented (stream/contents endpoint absent)"
+    },
+    {
+      "rule_id": "ITEMS-04",
+      "category": "ids",
+      "status": "fail",
+      "detail": "not implemented (stream/contents endpoint absent (ids side verified by STREAM-01))"
+    },
+    {
+      "rule_id": "EDIT-07",
+      "category": "edit",
+      "status": "warning",
+      "detail": "unknown tags -> 500 \"{\\\"error_message\\\":\\\"googlereader: unknown stream with id: tracking-xyz\\\"}\" (rule: accepted and ignored)",
+      "divergence": "DIV-24"
+    },
+    {
+      "rule_id": "LIMITS-01",
+      "category": "limits",
+      "status": "warning",
+      "detail": "GET on write endpoint -> 200 (rule: 405 Allow: POST)",
+      "divergence": "DIV-17"
+    },
+    {
+      "rule_id": "LIMITS-02",
+      "category": "limits",
+      "status": "warning",
+      "detail": "5 MiB POST body -> 200 (silently truncated/capped, body=\"OK\")",
+      "divergence": "DIV-18"
+    },
+    {
+      "rule_id": "CORS-01",
+      "category": "cors",
+      "status": "warning",
+      "detail": "missing ACAO:*: subscription/list ACAO=None; ClientLogin ACAO=None",
+      "divergence": "DIV-19"
+    },
+    {
+      "rule_id": "CORS-02",
+      "category": "cors",
+      "status": "warning",
+      "detail": "OPTIONS pre-auth -> 405 (rule: 204 before auth)",
+      "divergence": "DIV-20"
+    },
+    {
+      "rule_id": "FMT-01",
+      "category": "formats",
+      "status": "pass",
+      "detail": "output=json -> application/json + JSON body"
+    },
+    {
+      "rule_id": "FMT-02",
+      "category": "formats",
+      "status": "pass",
+      "detail": "JSON body: no HTML escaping, no escaped slashes"
+    },
+    {
+      "rule_id": "FMT-03",
+      "category": "formats",
+      "status": "fail",
+      "detail": "not implemented (POST on read endpoint not routed: 200 [])"
+    },
+    {
+      "rule_id": "FMT-04",
+      "category": "formats",
+      "status": "pass",
+      "detail": "unknown endpoint -> 200 (no 5xx)"
+    },
+    {
+      "rule_id": "SUBS-05",
+      "category": "subs",
+      "status": "fail",
+      "detail": "ac=subscribe -> 500 body \"{\\\"error_message\\\":\\\"This feed already exists.\\\"}\""
+    },
+    {
+      "rule_id": "SUBS-06",
+      "category": "subs",
+      "status": "pass",
+      "detail": "ac=unsubscribe feed/1 -> OK, gone from list"
+    },
+    {
+      "rule_id": "SUBS-07",
+      "category": "subs",
+      "status": "pass",
+      "detail": "ac=edit t=... -> OK, title renamed in list"
+    },
+    {
+      "rule_id": "SUBS-08",
+      "category": "subs",
+      "status": "pass",
+      "detail": "a=user/-/label/compat-test -> OK, feed has the label category"
+    },
+    {
+      "rule_id": "SUBS-13",
+      "category": "subs",
+      "status": "pass",
+      "detail": "rename-tag -> 200 OK"
+    },
+    {
+      "rule_id": "SUBS-14",
+      "category": "subs",
+      "status": "pass",
+      "detail": "disable-tag repeated -> 200 OK both times"
+    },
+    {
+      "rule_id": "SUBS-16",
+      "category": "subs",
+      "status": "fail",
+      "detail": "import -> 200 body \"[]\""
+    },
+    {
+      "rule_id": "EDIT-01",
+      "category": "edit",
+      "status": "pass",
+      "detail": "edit-tag -> 200 body exactly 'OK'"
+    },
+    {
+      "rule_id": "EDIT-02",
+      "category": "edit",
+      "status": "fail",
+      "detail": "a=read -> OK but item NOT in read stream"
+    },
+    {
+      "rule_id": "EDIT-03",
+      "category": "edit",
+      "status": "pass",
+      "detail": "r=read -> item absent from read stream"
+    },
+    {
+      "rule_id": "EDIT-04",
+      "category": "edit",
+      "status": "fail",
+      "detail": "star ops: after_a=false after_r=true"
+    },
+    {
+      "rule_id": "EDIT-05",
+      "category": "edit",
+      "status": "fail",
+      "detail": "batch: not all i= processed"
+    },
+    {
+      "rule_id": "EDIT-06",
+      "category": "edit",
+      "status": "fail",
+      "detail": "kept-unread inversion: after_a unread=true, after_r read=false"
+    },
+    {
+      "rule_id": "EDIT-08",
+      "category": "edit",
+      "status": "pass",
+      "detail": "mark-all-as-read feed -> OK, all 8 feed items read"
+    },
+    {
+      "rule_id": "EDIT-09",
+      "category": "edit",
+      "status": "pass",
+      "detail": "ts as 16-digit µs accepted: 0 items newer than ts still unread"
+    },
+    {
+      "rule_id": "EDIT-10",
+      "category": "edit",
+      "status": "fail",
+      "detail": "not implemented (endpoint absent: 404) — was: user/-/label/compat-test -> 404"
+    }
+  ],
+  "categories": [
+    {
+      "category": "auth",
+      "pass": 12,
+      "warning": 3,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 80.0
+    },
+    {
+      "category": "subs",
+      "pass": 8,
+      "warning": 3,
+      "fail": 6,
+      "error": 0,
+      "skip": 0,
+      "score": 47.05882352941177
+    },
+    {
+      "category": "streams",
+      "pass": 7,
+      "warning": 1,
+      "fail": 6,
+      "error": 0,
+      "skip": 0,
+      "score": 50.0
+    },
+    {
+      "category": "limits",
+      "pass": 1,
+      "warning": 2,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 33.333333333333336
+    },
+    {
+      "category": "items",
+      "pass": 1,
+      "warning": 0,
+      "fail": 1,
+      "error": 0,
+      "skip": 0,
+      "score": 50.0
+    },
+    {
+      "category": "ids",
+      "pass": 1,
+      "warning": 0,
+      "fail": 1,
+      "error": 0,
+      "skip": 0,
+      "score": 50.0
+    },
+    {
+      "category": "edit",
+      "pass": 4,
+      "warning": 1,
+      "fail": 5,
+      "error": 0,
+      "skip": 0,
+      "score": 40.0
+    },
+    {
+      "category": "cors",
+      "pass": 0,
+      "warning": 2,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 0.0
+    },
+    {
+      "category": "formats",
+      "pass": 3,
+      "warning": 0,
+      "fail": 1,
+      "error": 0,
+      "skip": 0,
+      "score": 75.0
+    }
+  ],
+  "totals": {
+    "category": "all",
+    "pass": 37,
+    "warning": 12,
+    "fail": 20,
+    "error": 0,
+    "skip": 0,
+    "score": 53.6231884057971
+  }
+}

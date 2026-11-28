@@ -24,7 +24,9 @@ Reports: `targets/miniflux/reports/<timestamp>-<suffix>/`.
    (`-p 127.0.0.1:<free>:8080`), with `--add-host=host.docker.internal:host-gateway` for the
    fixtures.
 2. Miniflux variables: `RUN_MIGRATIONS=1`, `CREATE_ADMIN=1`, `ADMIN_USERNAME`,
-   `ADMIN_PASSWORD`, `POLLING_FREQUENCY=1`.
+   `ADMIN_PASSWORD`, `POLLING_FREQUENCY=1`, `FETCHER_ALLOW_PRIVATE_NETWORKS=1`
+   (Miniflux blocks fetches to private/loopback IPs by default; the fixtures are served
+   from the host, i.e. a private docker IP).
 3. Wait for `/healthcheck`.
 4. Activate the Google Reader API via the web UI (the tool's own means): the login page is
    served on `GET /` (not `/login`, which is the login POST), login `POST /login` (session

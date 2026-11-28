@@ -7,6 +7,89 @@ never in the checker itself.
 
 For the detailed plan: [`docs/PLAN.md`](docs/PLAN.md).
 
+## The checker (`greader-compat-checker`)
+
+A Rust lib + CLI that runs the 69-rule conformance table (`docs/tables/rules.csv`,
+mirrored in `src/rules.rs`) against any already-running GReader-compatible server,
+fully black-box: it only speaks the GReader protocol and serves its own deterministic
+fixture feeds over HTTP. It never starts/stops/configures a server and contains no
+tool names — all of that lives in `targets/`.
+
+### Build
+
+```bash
+cargo build --release          # binary: target/release/greader-compat-checker
+cargo test                     # unit tests (parsing, id forms, fixtures, rule table)
+cargo clippy --all-targets      # clean (0 warnings)
+```
+
+### Run the checker directly (server already up)
+
+```bash
+target/release/greader-compat-checker \
+  --base-url http://127.0.0.1:8080 \
+  --user admin --password <api-password> \
+  [--prefix /api/greader.php] \      # omitted = generic probing of plausible paths
+  [--fixture-host host.docker.internal] \  # address the TARGET uses to reach the fixtures
+  [--fixture-port 0] \               # 0 = random free port (default, parallel-safe)
+  [--refresh-timeout 900] \          # max wait for the target to fetch fixture items
+  [--filter AUTH-04] \               # one rule, or a category prefix (--filter STREAM)
+  [--quick] \                        # skip rules needing a second feed refresh
+  [--strict] \                       # warnings become failures (default: tolerant)
+  [--report-dir ./report] [--format json,html,console] [--label "My Server"]
+```
+
+Exit codes: `0` = all base rules pass (warnings/skips don't count), `1` = at least one
+fail/error, `2` = server unreachable, `3` = setup impossible via GReader (fixture
+subscription failed or refresh timeout).
+
+The checker seeds the target **only through GReader**: `subscription/quickadd` on its own
+fixture URLs, then polls `stream/items/ids` until the fixture items appear (it never
+triggers a refresh itself — the target must have a short refresh interval, which the
+`targets/` orchestrators configure). In full mode (no `--quick`) it publishes new fixture
+items after the first refresh and polls again, to exercise the rules tagged
+`requires_second_refresh`.
+
+Rule statuses: `pass` / `warning` (known, documented divergence — see
+`docs/tables/divergences.md`; a 100%-compatibility client must handle it) / `fail` /
+`error` (rule could not be verified, e.g. seeding failed) / `skip` (`--quick` mode only,
+for rules needing a second refresh). An endpoint that does not exist (404, or a generic
+`200 []` fallback) is reported as `fail` with a `not implemented` comment in the detail.
+The HTTP layer retries once on transient transport errors (reset/EOF/timeout); a
+connection that still fails is a `fail` too, since dropping connections is the server's
+behavior.
+
+Reports: `report.json` (machine-readable, per-rule + per-category scores, mode in the
+header), `report.html` (self-contained, badges, collapsible failure/warning details),
+and a console summary.
+
+### Run the full testsuite against the reference targets
+
+```bash
+targets/run-all.sh --quick --jobs 4                 # all 4 targets in parallel
+targets/run-all.sh --only freshrss,kipple           # subset
+targets/freshrss/run.sh --quick                     # one target
+```
+
+Each run: throwaway docker containers on a dedicated network, random host port, init with
+the shortest allowed refresh interval, checker, reports, then full cleanup. Detailed logs
+in `targets/logs/<timestamp>/`, reports in `targets/<target>/reports/<timestamp>-<suffix>/`.
+
+### Example reports
+
+Ready-to-read reports from the latest full validation run of all 4 targets are published
+under [`docs/reports/`](docs/reports/): one `report.html` + `report.json` per target, an
+`index.html` with the per-target summary **and a rules × targets matrix** (one row per
+rule, one column per target, colored pass/warning/fail/skip badges, grouped by rule
+category), plus a `README.md`. All HTML reports auto-switch light/dark via
+`prefers-color-scheme` (100% CSS). No need to run anything to consult them.
+
+After your own `run-all.sh` run, refresh them with:
+
+```bash
+targets/collect-reports.sh --mode full    # copies targets/*/reports/* into docs/reports/
+```
+
 ## Target orchestrator scripts (`targets/`)
 
 Each target has its own directory with the same commands:
@@ -22,9 +105,10 @@ Targets provided: `freshrss`, `miniflux`, `kipple`, `chyroc-greader`.
 
 ### Prerequisites
 
-- `docker` (accessible daemon), `curl`, `python3`
-- the Rust checker: `target/release/greader-compat-checker` binary, or built on the fly via
-  `cargo run --release` (or override the command with the `CHECKER_CMD` variable)
+- `docker` (accessible daemon), `curl`, `python3`, `ip` (freshrss only)
+- the checker is built with `cargo build --release`; `run.sh` uses
+  `target/release/greader-compat-checker`, falling back to `cargo run --release`
+  (override with `CHECKER_CMD`)
 
 ### Usage
 
@@ -54,12 +138,26 @@ targets/kipple/down.sh --suffix S    # cleans up a specific run
 2. Wait for availability using the tool's own means.
 3. Init: admin account, GReader API activation, API password, and **feed refresh interval
    set to the minimum allowed** (see each target's README for the chosen value and why).
-4. Run `greader-compat-checker` with `--base-url`, `--prefix`, credentials,
+4. Optional per-target `preconfigure.sh` (e.g. Kipple pre-creates the fixture feeds with
+   `allow_private_net=true`, because Kipple blocks private-network fetches by default).
+5. Run `greader-compat-checker` with `--base-url`, `--prefix`, credentials,
    `--fixture-host host.docker.internal`, a consistent `--refresh-timeout` (>= 3 x refresh
    interval + margin), `--label`, `--report-dir`, and `--quick` if requested.
-5. Reports collected in `targets/<target>/reports/<timestamp>-<suffix>/`
+6. Reports collected in `targets/<target>/reports/<timestamp>-<suffix>/`
    (`report.json`, `report.html`).
-6. Cleanup: `docker rm -f`, network removal. Nothing is persisted.
+7. Cleanup: `docker rm -f`, network removal. Nothing is persisted.
+
+### Running a single rule while iterating
+
+```bash
+# direct CLI:
+target/release/greader-compat-checker --base-url http://127.0.0.1:<port> --prefix /api/greader.php \
+  --user admin --password <api-pass> --filter AUTH-04
+# category prefix works too (--filter AUTH runs all AUTH-*):
+target/release/greader-compat-checker ... --filter STREAM
+# through an orchestrator:
+CHECKER_EXTRA_ARGS="--filter SUBS-04" targets/kipple/run.sh --quick
+```
 
 ### Useful environment variables
 

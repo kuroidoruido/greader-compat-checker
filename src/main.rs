@@ -1,3 +1,217 @@
+//! greader-compat-checker CLI.
+//!
+//! Usage: greader-compat-checker --base-url <url> --user <u> --password <p>
+//!   [--prefix <path>] [--fixture-port <p>] [--fixture-host <host>]
+//!   [--refresh-timeout <s>] [--filter <rule-id>...] [--quick]
+//!   [--tolerant|--strict] [--report-dir <dir>] [--format json,html,console]
+//!   [--label <name>]
+//!
+//! Exit codes: 0 = all base rules pass, 1 = at least one fail/error,
+//! 2 = server unreachable, 3 = setup impossible via GReader.
+
+use greader_compat_checker::run;
+use std::path::PathBuf;
+use std::process::exit;
+
+struct Args {
+    base_url: Option<String>,
+    user: Option<String>,
+    password: Option<String>,
+    prefix: String,
+    fixture_port: u16,
+    fixture_host: Option<String>,
+    refresh_timeout: u64,
+    filter: Vec<String>,
+    quick: bool,
+    strict: bool,
+    report_dir: Option<String>,
+    formats: Vec<String>,
+    label: Option<String>,
+}
+
+fn parse_args() -> Result<Args, String> {
+    let mut a = Args {
+        base_url: None,
+        user: None,
+        password: None,
+        prefix: String::new(),
+        fixture_port: 0,
+        fixture_host: None,
+        refresh_timeout: 900,
+        filter: Vec::new(),
+        quick: false,
+        strict: false,
+        report_dir: None,
+        formats: vec!["json".into(), "html".into(), "console".into()],
+        label: None,
+    };
+    let _argv: Vec<String> = std::env::args().skip(1).collect();
+    // normalize --opt=value into --opt value
+    let mut argv: Vec<String> = Vec::new();
+    for a in std::env::args().skip(1) {
+        if let Some(eq) = a.find('=')
+            && a.starts_with("--") {
+                argv.push(a[..eq].to_string());
+                argv.push(a[eq + 1..].to_string());
+                continue;
+            }
+        argv.push(a);
+    }
+    let mut i = 0;
+    while i < argv.len() {
+        let arg = argv[i].as_str();
+        let take = |i: &mut usize| -> Result<String, String> {
+            *i += 1;
+            argv.get(*i)
+                .cloned()
+                .ok_or_else(|| format!("missing value for {arg}"))
+        };
+        match arg {
+            "--base-url" => a.base_url = Some(take(&mut i)?),
+            "--user" => a.user = Some(take(&mut i)?),
+            "--password" => a.password = Some(take(&mut i)?),
+            "--prefix" => a.prefix = take(&mut i)?,
+            "--fixture-port" => {
+                a.fixture_port = take(&mut i)?.parse().map_err(|_| "bad --fixture-port")?
+            }
+            "--fixture-host" => a.fixture_host = Some(take(&mut i)?),
+            "--refresh-timeout" => {
+                a.refresh_timeout = take(&mut i)?.parse().map_err(|_| "bad --refresh-timeout")?
+            }
+            "--filter" => {
+                for f in take(&mut i)?.split(',') {
+                    if !f.trim().is_empty() {
+                        a.filter.push(f.trim().to_string());
+                    }
+                }
+            }
+            "--quick" => a.quick = true,
+            "--tolerant" => a.strict = false,
+            "--strict" => a.strict = true,
+            "--report-dir" => a.report_dir = Some(take(&mut i)?),
+            "--format" => {
+                a.formats = take(&mut i)?
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            }
+            "--label" => a.label = Some(take(&mut i)?),
+            "-h" | "--help" => {
+                println!("{}", help());
+                exit(0);
+            }
+            other => return Err(format!("unknown argument: {other}")),
+        }
+        i += 1;
+    }
+    if a.base_url.is_none() || a.user.is_none() || a.password.is_none() {
+        return Err("required: --base-url, --user, --password\n\n".to_string() + &help());
+    }
+    Ok(a)
+}
+
+fn help() -> String {
+    "greader-compat-checker --base-url <url> --user <u> --password <p> [options]\n\
+     \n\
+     Options:\n\
+     \x20 --prefix <path>           GReader path prefix (auto-detected by probing if omitted)\n\
+     \x20 --fixture-port <p>        fixture server port (default 0 = random free port)\n\
+     \x20 --fixture-host <host>     address the TARGET uses to reach fixtures (default host.docker.internal)\n\
+     \x20 --refresh-timeout <s>     max wait for the target to fetch fixture items (default 900)\n\
+     \x20 --filter <id[,id...]>     run only these rule ids (e.g. --filter AUTH-01,SUBS-04)\n\
+     \x20 --quick                   skip rules needing a second feed refresh\n\
+     \x20 --tolerant | --strict     strict turns warnings into failures (default tolerant)\n\
+     \x20 --report-dir <dir>        where reports are written (default ./greader-report-<ts>)\n\
+     \x20 --format json,html,console\n\
+     \x20 --label <name>            label shown in the report\n\
+     \n\
+     Exit codes: 0 ok, 1 failures, 2 server unreachable, 3 setup impossible via GReader."
+        .to_string()
+}
+
 fn main() {
-    println!("Hello, world!");
+    let args = match parse_args() {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e}");
+            exit(2);
+        }
+    };
+    let base_url = args.base_url.unwrap();
+    let user = args.user.unwrap();
+    let password = args.password.unwrap();
+    let label = args.label.clone().unwrap_or_else(|| base_url.clone());
+    let report_dir = PathBuf::from(args.report_dir.clone().unwrap_or_else(|| {
+        format!(
+            "./greader-report-{}",
+            greader_compat_checker::runner::now_iso().replace([':', '-'], "_")
+        )
+    }));
+    std::fs::create_dir_all(&report_dir).expect("create report dir");
+
+    // prefix auto-detection when omitted: probe plausible GReader paths.
+    let prefix = if args.prefix.is_empty() {
+        detect_prefix(&base_url, &user, &password)
+    } else {
+        args.prefix.clone()
+    };
+    println!("[checker] base-url={base_url} prefix='{prefix}'");
+
+    let cfg = greader_compat_checker::Config {
+        base_url,
+        user,
+        password,
+        prefix,
+        fixture_port: args.fixture_port,
+        fixture_host: args.fixture_host,
+        refresh_timeout: args.refresh_timeout,
+        filter: args.filter,
+        quick: args.quick,
+        strict: args.strict,
+        report_dir: report_dir.clone(),
+        formats: args.formats.clone(),
+        label,
+    };
+    match run(cfg) {
+        Ok((report, code)) => {
+            if args.formats.iter().any(|f| f == "json") {
+                let _ = report.write_json(&report_dir);
+            }
+            if args.formats.iter().any(|f| f == "html") {
+                let _ = report.write_html(&report_dir);
+            }
+            if args.formats.iter().any(|f| f == "console") {
+                println!("{}", report.render_console(&report_dir));
+            }
+            exit(code);
+        }
+        Err(e) => {
+            eprintln!("[checker] fatal: {e}");
+            exit(2);
+        }
+    }
+}
+
+/// Generic prefix probing (no tool names): try plausible GReader paths and keep
+/// the first one where /accounts/ClientLogin answers HTTP (any status).
+fn detect_prefix(base_url: &str, user: &str, password: &str) -> String {
+    let candidates = [
+        "",
+        "/api/greader.php",
+        "/greader",
+        "/api/greader",
+        "/reader",
+    ];
+    let client = greader_compat_checker::Client::new(base_url, "", user, password);
+    for c in candidates {
+        let url = format!("{}{c}/accounts/ClientLogin", base_url.trim_end_matches('/'));
+        if let Ok(r) = client.post_form_raw(&url, &[("Email", user), ("Passwd", password)])
+            && r.status != 404 && r.status != 000 {
+                println!("[checker] auto-detected prefix: '{c}'");
+                return c.to_string();
+            }
+    }
+    eprintln!("[checker] prefix auto-detection failed, using root");
+    String::new()
 }

@@ -61,6 +61,7 @@ docker run -d --name "$MAIN" --network "$NET" "${DOCKER_ADD_HOST[@]}" \
   -e "ADMIN_USERNAME=${ADMIN_USER}" \
   -e "ADMIN_PASSWORD=${WEB_PASSWORD}" \
   -e POLLING_FREQUENCY=1 \
+  -e FETCHER_ALLOW_PRIVATE_NETWORKS=1 \
   -e TZ=UTC \
   "$APP_IMAGE" >/dev/null
 

@@ -28,6 +28,15 @@ log "[$TARGET] run (quick=$QUICK, suffix=$SUFFIX)"
 cleanup() { SUFFIX="$SUFFIX" "$DIR/down.sh" || true; }
 trap cleanup EXIT
 
+# Port fixture fixé à l'avance pour pouvoir pré-configurer la cible (preconfigure.sh)
+# avant de lancer le checker ; 0 => le checker choisit un port aléatoire.
+export FIXTURE_PORT="$(free_port)"
+if [ -x "$DIR/preconfigure.sh" ]; then
+  log "[$TARGET] preconfigure (fixture port $FIXTURE_PORT)"
+  FIXTURE_HOST="${FIXTURE_HOST:-host.docker.internal}" "$DIR/preconfigure.sh" \
+    || log "[$TARGET] WARNING: preconfigure.sh a échoué (le run continue)"
+fi
+
 REPORT_DIR="$DIR/reports/$(date '+%Y%m%d-%H%M%S')-$SUFFIX"
 mkdir -p "$REPORT_DIR"
 log "[$TARGET] rapports dans $REPORT_DIR"

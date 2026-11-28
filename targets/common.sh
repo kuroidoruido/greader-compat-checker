@@ -131,7 +131,15 @@ run_checker() {
     --prefix="$prefix" --fixture-host="$fixture_host"
     --refresh-timeout="$refresh_timeout" --label="$label"
     --report-dir="$report_dir" --format=json,html,console)
+  # FIXTURE_PORT=0 (défaut) => port aléatoire choisi par le checker ; sinon port fixé
+  # (choisi par run.sh pour pouvoir pré-configurer la cible avant le run).
+  if [ "${FIXTURE_PORT:-0}" != "0" ]; then args+=(--fixture-port="$FIXTURE_PORT"); fi
   if [ "$quick" = "1" ]; then args+=(--quick); fi
+  # args supplémentaires pour le checker (ex: CHECKER_EXTRA_ARGS="--filter AUTH")
+  if [ -n "${CHECKER_EXTRA_ARGS:-}" ]; then
+    read -r -a EXTRA_ARGS <<< "$CHECKER_EXTRA_ARGS"
+    args+=("${EXTRA_ARGS[@]}")
+  fi
   log "checker: ${CHECKER_CMD_PARTS[*]} ${args[*]}"
   "${CHECKER_CMD_PARTS[@]}" "${args[@]}"
 }

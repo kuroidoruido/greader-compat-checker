@@ -112,9 +112,9 @@ for t in targets:
         counts = {}
         for st in rules.values():
             counts[st] = counts.get(st, 0) + 1
-        total = sum(counts.values())
+        denom = counts.get("pass", 0) + counts.get("warning", 0) + counts.get("fail", 0) + counts.get("error", 0)
         passed = counts.get("pass", 0)
-        score = f"{100.0 * passed / total:.0f}%" if total else "n/a"
+        score = f"{100.0 * passed / denom:.0f}%" if denom else "n/a"
         rows.append((t, rc, score, counts.get("fail", 0) + counts.get("error", 0),
                      counts.get("warning", 0), counts.get("skip", 0), rep))
         all_rules[t] = {r for r, s in rules.items() if s in ("fail", "error")}

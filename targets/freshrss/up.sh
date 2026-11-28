@@ -35,6 +35,7 @@ docker run -d --name "$MAIN" --network "$NET" "${DOCKER_ADD_HOST[@]}" \
   -p "127.0.0.1:${PORT}:80" \
   -e TZ=UTC \
   -e CRON_MIN='*/2' \
+  -e 'INTERNAL_HOST_ALLOWLIST=172.16.0.0/12' \
   "$IMAGE" >/dev/null
 
 cleanup_on_error() {

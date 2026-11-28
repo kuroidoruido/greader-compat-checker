@@ -34,6 +34,16 @@ Reports: `targets/kipple/reports/<timestamp>-<suffix>/`.
 GReader credentials passed to the checker: user `KIPPLE_USERNAME` (default `admin`),
 password = **app password** `KIPPLE_API_PASSWORD` (env `GREADER_PASSWORD`).
 
+## `preconfigure.sh` (run by `run.sh` before the checker)
+
+Kipple blocks fetches to private networks (SSRF guard) unless the feed has
+`allow_private_net=true`. Since the fixtures are served from the host
+(`host.docker.internal` = 172.17.0.1, private), `preconfigure.sh` temporarily serves the
+fixtures itself on the fixture port, pre-creates the 3 feeds via the web API
+(`POST /api/feeds` with `allow_private_net=true`), then frees the port for the checker's
+own fixture server. The checker's `quickAdd` then finds the existing feeds (idempotent,
+`numResults=1`).
+
 ## Chosen feed refresh interval
 
 - `refresh.interval_minutes=5`: **minimum allowed by Kipple** (validation `intIn(5, 1440)`,

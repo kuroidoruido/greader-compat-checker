@@ -28,6 +28,21 @@ log "[$TARGET] run (quick=$QUICK, suffix=$SUFFIX)"
 cleanup() { SUFFIX="$SUFFIX" "$DIR/down.sh" || true; }
 trap cleanup EXIT
 
+# Port fixture fixé à l'avance pour pouvoir pré-configurer la cible (preconfigure.sh)
+# avant de lancer le checker ; 0 => le checker choisit un port aléatoire.
+# FreshRSS resolves feed hosts via DNS (not /etc/hosts), so host.docker.internal
+# does not resolve inside its container: use the host gateway IP instead (allowed
+# via INTERNAL_HOST_ALLOWLIST=172.16.0.0/12 set in up.sh).
+GHOST="$(ip -4 addr show docker0 2>/dev/null | awk '/inet / {print $2}' | cut -d/ -f1 | head -1)"
+export FIXTURE_HOST="${FIXTURE_HOST:-${GHOST:-172.17.0.1}}"   # IP docker0 = host-gateway
+
+export FIXTURE_PORT="$(free_port)"
+if [ -x "$DIR/preconfigure.sh" ]; then
+  log "[$TARGET] preconfigure (fixture port $FIXTURE_PORT)"
+  FIXTURE_HOST="${FIXTURE_HOST:-host.docker.internal}" "$DIR/preconfigure.sh" \
+    || log "[$TARGET] WARNING: preconfigure.sh a échoué (le run continue)"
+fi
+
 REPORT_DIR="$DIR/reports/$(date '+%Y%m%d-%H%M%S')-$SUFFIX"
 mkdir -p "$REPORT_DIR"
 log "[$TARGET] rapports dans $REPORT_DIR"

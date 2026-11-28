@@ -1,0 +1,521 @@
+{
+  "meta": {
+    "label": "Kipple (ghcr.io/wptk/kipple:latest)",
+    "base_url": "http://127.0.0.1:36333",
+    "mode": "full",
+    "date": "2026-11-28T19:07:49Z",
+    "fixture_port": 0,
+    "filter": []
+  },
+  "results": [
+    {
+      "rule_id": "AUTH-01",
+      "category": "auth",
+      "status": "pass",
+      "detail": "200 text/plain, SID/LSID/Auth present (Auth=admin/62…)"
+    },
+    {
+      "rule_id": "AUTH-02",
+      "category": "auth",
+      "status": "pass",
+      "detail": "Auth value recovered whole via split on first '=' (70 chars)"
+    },
+    {
+      "rule_id": "AUTH-03",
+      "category": "auth",
+      "status": "pass",
+      "detail": "SID, LSID and Auth keys all present"
+    },
+    {
+      "rule_id": "AUTH-04",
+      "category": "auth",
+      "status": "pass",
+      "detail": "bad credentials -> 401"
+    },
+    {
+      "rule_id": "AUTH-05",
+      "category": "auth",
+      "status": "pass",
+      "detail": "output=json -> JSON with SID/LSID/Auth"
+    },
+    {
+      "rule_id": "AUTH-06",
+      "category": "auth",
+      "status": "pass",
+      "detail": "Email case-insensitive (upper email -> 200), Passwd exact (altered -> 401)"
+    },
+    {
+      "rule_id": "AUTH-07",
+      "category": "auth",
+      "status": "pass",
+      "detail": "protected GET with GoogleLogin header -> 200"
+    },
+    {
+      "rule_id": "AUTH-08",
+      "category": "auth",
+      "status": "pass",
+      "detail": "lowercase 'authorization' header accepted"
+    },
+    {
+      "rule_id": "AUTH-09",
+      "category": "auth",
+      "status": "pass",
+      "detail": "missing token -> 401, wrong token -> 401"
+    },
+    {
+      "rule_id": "AUTH-10",
+      "category": "auth",
+      "status": "pass",
+      "detail": "401 has bad-token header + Unauthorized body"
+    },
+    {
+      "rule_id": "AUTH-11",
+      "category": "auth",
+      "status": "pass",
+      "detail": "GET with T in query but no header -> 401"
+    },
+    {
+      "rule_id": "AUTH-12",
+      "category": "auth",
+      "status": "pass",
+      "detail": "POST with whitespace-padded T -> 200 OK (T trimmed)"
+    },
+    {
+      "rule_id": "AUTH-13",
+      "category": "auth",
+      "status": "pass",
+      "detail": "write with valid header and T=x -> 200 OK"
+    },
+    {
+      "rule_id": "AUTH-14",
+      "category": "auth",
+      "status": "pass",
+      "detail": "200 text token, 70 chars"
+    },
+    {
+      "rule_id": "AUTH-15",
+      "category": "auth",
+      "status": "pass",
+      "detail": "user-info JSON has string userId/userName/userProfileId/userEmail"
+    },
+    {
+      "rule_id": "SUBS-01",
+      "category": "subs",
+      "status": "pass",
+      "detail": "200 application/json, subscriptions array (3 feeds)"
+    },
+    {
+      "rule_id": "SUBS-02",
+      "category": "subs",
+      "status": "pass",
+      "detail": "3 subscriptions with feed/ ids, string fields, categories"
+    },
+    {
+      "rule_id": "SUBS-03",
+      "category": "subs",
+      "status": "pass",
+      "detail": "no output param -> still JSON"
+    },
+    {
+      "rule_id": "SUBS-04",
+      "category": "subs",
+      "status": "pass",
+      "detail": "quickadd: valid -> numResults>=1 + streamId feed/..., invalid -> 200 numResults:0"
+    },
+    {
+      "rule_id": "SUBS-09",
+      "category": "subs",
+      "status": "pass",
+      "detail": "tag/list JSON, 3 tags, starred present"
+    },
+    {
+      "rule_id": "SUBS-10",
+      "category": "subs",
+      "status": "warning",
+      "detail": "missing system tags [\"kept-unread\"] in tag/list",
+      "divergence": "DIV-08"
+    },
+    {
+      "rule_id": "SUBS-11",
+      "category": "subs",
+      "status": "pass",
+      "detail": "unread-count JSON shape ok (max + unreadcounts[])"
+    },
+    {
+      "rule_id": "SUBS-12",
+      "category": "subs",
+      "status": "pass",
+      "detail": "all=1 -> 5 counts (default 5)"
+    },
+    {
+      "rule_id": "SUBS-15",
+      "category": "subs",
+      "status": "pass",
+      "detail": "export -> 200 opml (text/x-opml; charset=utf-8) attachment (attachment; filename=\"kipple.opml\")"
+    },
+    {
+      "rule_id": "SUBS-17",
+      "category": "subs",
+      "status": "pass",
+      "detail": "subscription/list + tag/list have ETag; If-None-Match -> 304 empty"
+    },
+    {
+      "rule_id": "STREAM-01",
+      "category": "streams",
+      "status": "pass",
+      "detail": "itemRefs ok, 22 decimal ids"
+    },
+    {
+      "rule_id": "STREAM-02",
+      "category": "limits",
+      "status": "pass",
+      "detail": "n=10000 accepted, 22 ids"
+    },
+    {
+      "rule_id": "STREAM-03",
+      "category": "streams",
+      "status": "pass",
+      "detail": "r=o reverses the default (newest-first) order"
+    },
+    {
+      "rule_id": "STREAM-04",
+      "category": "streams",
+      "status": "warning",
+      "detail": "ot=1700110801s returned ALL 22 items: server applies ot on change-time, not published (rule: seconds on published)",
+      "divergence": "DIV-32"
+    },
+    {
+      "rule_id": "STREAM-05",
+      "category": "streams",
+      "status": "pass",
+      "detail": "xt=read -> 21 of 22 (subset)"
+    },
+    {
+      "rule_id": "STREAM-06",
+      "category": "streams",
+      "status": "pass",
+      "detail": "it=reading-list -> all; it=starred -> none (nothing starred yet)"
+    },
+    {
+      "rule_id": "STREAM-07",
+      "category": "streams",
+      "status": "pass",
+      "detail": "continuation '1795892653801152' -> disjoint page of 5 ids; c=0 = first page"
+    },
+    {
+      "rule_id": "STREAM-08",
+      "category": "streams",
+      "status": "pass",
+      "detail": "contents with raw slashes in path: GET and POST both 200"
+    },
+    {
+      "rule_id": "STREAM-09",
+      "category": "streams",
+      "status": "pass",
+      "detail": "contents has id(string), updated(int), items[]"
+    },
+    {
+      "rule_id": "STREAM-10",
+      "category": "streams",
+      "status": "pass",
+      "detail": "default n=20; r=o oldest first on contents"
+    },
+    {
+      "rule_id": "STREAM-11",
+      "category": "streams",
+      "status": "pass",
+      "detail": "no continuation when page not full (22 ids < n=1000)"
+    },
+    {
+      "rule_id": "STREAM-12",
+      "category": "streams",
+      "status": "pass",
+      "detail": "all stream forms accepted (reading-list, starred, user/<id>/, feed/, label/)"
+    },
+    {
+      "rule_id": "STREAM-13",
+      "category": "streams",
+      "status": "pass",
+      "detail": "reading-list -> 22 items (all)"
+    },
+    {
+      "rule_id": "STREAM-14",
+      "category": "streams",
+      "status": "pass",
+      "detail": "unknown streams -> 200 with empty itemRefs"
+    },
+    {
+      "rule_id": "STREAM-15",
+      "category": "streams",
+      "status": "pass",
+      "detail": "read stream -> 1 read items (subset of 21)"
+    },
+    {
+      "rule_id": "ITEMS-01",
+      "category": "items",
+      "status": "pass",
+      "detail": "POST items/contents with 3 repeated i= -> 3 items"
+    },
+    {
+      "rule_id": "ITEMS-02",
+      "category": "ids",
+      "status": "pass",
+      "detail": "i accepted in all 3 forms (decimal, bare hex, tag:.../item/<hex>), same item returned"
+    },
+    {
+      "rule_id": "ITEMS-03",
+      "category": "items",
+      "status": "pass",
+      "detail": "item object shape ok (long id, int published/updated, string msec/usec, summary, alternate/canonical, categories, origin)"
+    },
+    {
+      "rule_id": "ITEMS-04",
+      "category": "ids",
+      "status": "pass",
+      "detail": "ids=decimal in itemRefs, long form in contents, same 22 items"
+    },
+    {
+      "rule_id": "EDIT-07",
+      "category": "edit",
+      "status": "pass",
+      "detail": "unknown tags accepted, no error"
+    },
+    {
+      "rule_id": "LIMITS-01",
+      "category": "limits",
+      "status": "pass",
+      "detail": "GET on write endpoint -> 405 Allow: POST"
+    },
+    {
+      "rule_id": "LIMITS-02",
+      "category": "limits",
+      "status": "pass",
+      "detail": "5 MiB POST body -> 413 (rejected, not silently acted on)"
+    },
+    {
+      "rule_id": "CORS-01",
+      "category": "cors",
+      "status": "pass",
+      "detail": "ACAO:* on API + ClientLogin responses"
+    },
+    {
+      "rule_id": "CORS-02",
+      "category": "cors",
+      "status": "pass",
+      "detail": "OPTIONS pre-auth -> 204 empty + ACAO:* + allow-methods/headers"
+    },
+    {
+      "rule_id": "FMT-01",
+      "category": "formats",
+      "status": "pass",
+      "detail": "output=json -> application/json; charset=utf-8 + JSON body"
+    },
+    {
+      "rule_id": "FMT-02",
+      "category": "formats",
+      "status": "pass",
+      "detail": "JSON body: no HTML escaping, no escaped slashes"
+    },
+    {
+      "rule_id": "FMT-03",
+      "category": "formats",
+      "status": "pass",
+      "detail": "subscription/list answers POST with JSON"
+    },
+    {
+      "rule_id": "FMT-04",
+      "category": "formats",
+      "status": "pass",
+      "detail": "unknown endpoint -> 200 (no 5xx)"
+    },
+    {
+      "rule_id": "SUBS-05",
+      "category": "subs",
+      "status": "pass",
+      "detail": "ac=subscribe -> OK, feed present in subscription/list"
+    },
+    {
+      "rule_id": "SUBS-06",
+      "category": "subs",
+      "status": "pass",
+      "detail": "ac=unsubscribe feed/3 -> OK, gone from list"
+    },
+    {
+      "rule_id": "SUBS-07",
+      "category": "subs",
+      "status": "pass",
+      "detail": "ac=edit t=... -> OK, title renamed in list"
+    },
+    {
+      "rule_id": "SUBS-08",
+      "category": "subs",
+      "status": "pass",
+      "detail": "a=user/-/label/compat-test -> OK, feed has the label category"
+    },
+    {
+      "rule_id": "SUBS-13",
+      "category": "subs",
+      "status": "pass",
+      "detail": "rename-tag -> 200 OK"
+    },
+    {
+      "rule_id": "SUBS-14",
+      "category": "subs",
+      "status": "pass",
+      "detail": "disable-tag repeated -> 200 OK both times"
+    },
+    {
+      "rule_id": "SUBS-16",
+      "category": "subs",
+      "status": "pass",
+      "detail": "import OPML -> 200 OK"
+    },
+    {
+      "rule_id": "EDIT-01",
+      "category": "edit",
+      "status": "pass",
+      "detail": "edit-tag -> 200 body exactly 'OK'"
+    },
+    {
+      "rule_id": "EDIT-02",
+      "category": "edit",
+      "status": "pass",
+      "detail": "a=read -> item present in read stream"
+    },
+    {
+      "rule_id": "EDIT-03",
+      "category": "edit",
+      "status": "pass",
+      "detail": "r=read -> item absent from read stream"
+    },
+    {
+      "rule_id": "EDIT-04",
+      "category": "edit",
+      "status": "pass",
+      "detail": "a=starred stars, r=starred unstars"
+    },
+    {
+      "rule_id": "EDIT-05",
+      "category": "edit",
+      "status": "pass",
+      "detail": "batch: 3 i= in one call all starred"
+    },
+    {
+      "rule_id": "EDIT-06",
+      "category": "edit",
+      "status": "pass",
+      "detail": "kept-unread inverted: a=kept-unread -> unread, r=kept-unread -> read"
+    },
+    {
+      "rule_id": "EDIT-08",
+      "category": "edit",
+      "status": "pass",
+      "detail": "mark-all-as-read feed -> OK, all 7 feed items read"
+    },
+    {
+      "rule_id": "EDIT-09",
+      "category": "edit",
+      "status": "warning",
+      "detail": "ts accepted (200) but µs bound not respected: 11 newer items, 8 still unread",
+      "divergence": "DIV-16"
+    },
+    {
+      "rule_id": "EDIT-10",
+      "category": "edit",
+      "status": "pass",
+      "detail": "mark-all-as-read accepts feed/, label, reading-list, starred scopes"
+    }
+  ],
+  "categories": [
+    {
+      "category": "auth",
+      "pass": 15,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    },
+    {
+      "category": "subs",
+      "pass": 16,
+      "warning": 1,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 94.11764705882354
+    },
+    {
+      "category": "streams",
+      "pass": 13,
+      "warning": 1,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 92.85714285714286
+    },
+    {
+      "category": "limits",
+      "pass": 3,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    },
+    {
+      "category": "items",
+      "pass": 2,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    },
+    {
+      "category": "ids",
+      "pass": 2,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    },
+    {
+      "category": "edit",
+      "pass": 9,
+      "warning": 1,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 90.0
+    },
+    {
+      "category": "cors",
+      "pass": 2,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    },
+    {
+      "category": "formats",
+      "pass": 4,
+      "warning": 0,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "score": 100.0
+    }
+  ],
+  "totals": {
+    "category": "all",
+    "pass": 66,
+    "warning": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "score": 95.65217391304348
+  }
+}

@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# collect-reports.sh — copie les derniers rapports de chaque cible dans docs/reports/
+# et régénère docs/reports/index.html (résumé + matrice règles × cibles) + README.md.
+#
+# Usage: targets/collect-reports.sh [--mode quick|full]
+#   --mode : mentionné dans l'index (défaut: lu depuis les report.json, sinon "quick")
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$DIR/.." && pwd)"
+MODE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) MODE="${2:?}"; shift 2 ;;
+    *) echo "arg inconnu: $1" >&2; exit 2 ;;
+  esac
+done
+python3 - "$REPO" "$MODE" <<'PY'
+import csv, glob, html, json, os, shutil, sys
+
+repo, mode_arg = sys.argv[1], sys.argv[2]
+targets = ["freshrss", "miniflux", "kipple", "chyroc-greader"]
+out = os.path.join(repo, "docs", "reports")
+os.makedirs(out, exist_ok=True)
+
+# rule order + categories from the canonical table
+rules = list(csv.DictReader(open(os.path.join(repo, "docs", "tables", "rules.csv"))))
+rule_cat = {r["rule_id"]: r["category"] for r in rules}
+# canonical category order; rules are grouped by category (rules.csv mixes categories,
+# e.g. STREAM-02 is categorized "limits")
+cat_order = ["auth", "subs", "streams", "items", "ids", "edit", "limits", "cors", "formats"]
+def _key(i_r):
+    i, r = i_r
+    c = r["category"]
+    return (cat_order.index(c) if c in cat_order else 99, i)
+rule_order = [r["rule_id"] for _, r in sorted(enumerate(rules), key=_key)]
+
+# latest report per target
+reports = {}
+for t in targets:
+    paths = sorted(glob.glob(os.path.join(repo, "targets", t, "reports", "*", "report.json")))
+    if paths:
+        src = os.path.dirname(paths[-1])
+        dst = os.path.join(out, t)
+        os.makedirs(dst, exist_ok=True)
+        for f in ("report.json", "report.html"):
+            shutil.copy(os.path.join(src, f), dst)
+        d = json.load(open(paths[-1]))
+    else:
+        # fallback: reuse the already-published report in docs/reports/<t>
+        existing = os.path.join(out, t, "report.json")
+        if os.path.exists(existing):
+            d = json.load(open(existing))
+        else:
+            print("no report for", t)
+            continue
+    status = {r["rule_id"]: r["status"] for r in d["results"]}
+    reports[t] = {"json": d, "status": status}
+
+mode = mode_arg
+if not mode and reports:
+    mode = next(iter(reports.values()))["json"]["meta"].get("mode", "quick")
+date = next(iter(reports.values()))["json"]["meta"]["date"] if reports else ""
+
+esc = html.escape
+CSS = (":root{color-scheme:light dark;--bg:#fafafa;--fg:#222;--panel:#fff;--border:#ddd;--th:#f0f0f0;"
+       "--muted:#555;--link:#0645ad;--code:#c7254e;--pass-bg:#d4edda;--pass-fg:#155724;"
+       "--warn-bg:#ffe8c7;--warn-fg:#8a4b00;--fail-bg:#f8d7da;--fail-fg:#721c24;"
+       "--skip-bg:#e2e3e5;--skip-fg:#383d41;--cat:#eef2f7}"
+       "@media (prefers-color-scheme:dark){:root{--bg:#16181d;--fg:#e2e4e9;--panel:#22252b;"
+       "--border:#3a3f47;--th:#2c3038;--muted:#9aa0aa;--link:#8ab4f8;--code:#ff9db1;--pass-bg:#123524;"
+       "--pass-fg:#7ee2a8;--warn-bg:#4a3413;--warn-fg:#ffb85c;--fail-bg:#4a1c22;--fail-fg:#ff8f9a;"
+       "--skip-bg:#33373e;--skip-fg:#b8bdc7;--cat:#262a31}}")
+BASE = ("body{font-family:system-ui,sans-serif;margin:2em;background:var(--bg);color:var(--fg)}"
+        "h1{font-size:1.3em}h2{font-size:1.05em;margin-top:1.8em}"
+        "table{border-collapse:collapse;background:var(--panel);margin-bottom:1em;border:2px solid var(--border)}"
+        "th,td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:.92em;vertical-align:top}"
+        "th{background:var(--th)}a{color:var(--link)}code{color:var(--code)}.meta{color:var(--muted)}"
+        ".badge{padding:1px 8px;border-radius:10px;font-size:.82em;font-weight:bold;white-space:nowrap}"
+        ".pass{background:var(--pass-bg);color:var(--pass-fg)}.warning{background:var(--warn-bg);color:var(--warn-fg)}"
+        ".fail,.error{background:var(--fail-bg);color:var(--fail-fg)}.skip{background:var(--skip-bg);color:var(--skip-fg)}"
+        "tr.cat td{background:var(--cat);font-weight:bold}td.rule{font-family:ui-monospace,monospace}")
+
+# ---- summary table rows ----
+rows = []
+for t in targets:
+    if t not in reports:
+        continue
+    d = reports[t]["json"]
+    tot = d["totals"]
+    rows.append({
+        "target": t, "label": d["meta"]["label"],
+        "score": f"{tot['score']:.0f}%" if tot["score"] is not None else "n/a",
+        "pass": tot["pass"], "warning": tot["warning"], "fail": tot["fail"],
+        "error": tot["error"], "skip": tot["skip"],
+    })
+
+s = ['<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+     '<title>greader-compat-checker — reports</title><style>', CSS, BASE, '</style></head><body>',
+     '<h1>greader-compat-checker — latest validation run</h1>',
+     f'<p class="meta">date: {esc(date)} · mode: {esc(mode or "?")} · generated by <code>targets/run-all.sh</code> + <code>targets/collect-reports.sh</code></p>']
+
+# ---- summary ----
+s.append('<h2>Summary per target</h2><table><tr><th>target</th><th>label</th><th>score</th><th>pass</th><th>warning</th><th>fail</th><th>error</th><th>skip</th><th>reports</th></tr>')
+for r in rows:
+    s.append(f'<tr><td><b>{esc(r["target"])}</b></td><td>{esc(r["label"])}</td><td><b>{r["score"]}</b></td>'
+             f'<td><span class="badge pass">{r["pass"]}</span></td><td><span class="badge warning">{r["warning"]}</span></td>'
+             f'<td><span class="badge fail">{r["fail"]}</span></td><td><span class="badge error">{r["error"]}</span></td>'
+             f'<td><span class="badge skip">{r["skip"]}</span></td>'
+             f'<td><a href="{r["target"]}/report.html">html</a> · <a href="{r["target"]}/report.json">json</a></td></tr>')
+s.append('</table>')
+s.append('<p class="meta">Warnings are known, documented divergences (docs/tables/divergences.md): not errors, but a client aiming for 100% compatibility must handle them.</p>')
+
+# ---- rule x target matrix, grouped by category ----
+s.append('<h2>Rules × targets</h2>')
+s.append('<table><tr><th>rule</th>' + ''.join(f'<th>{esc(t)}</th>' for t in targets if t in reports) + '</tr>')
+cur_cat = None
+for rid in rule_order:
+    cat = rule_cat[rid]
+    if cat != cur_cat:
+        cur_cat = cat
+        s.append(f'<tr class="cat"><td colspan="{1 + len([t for t in targets if t in reports])}">{esc(cat)}</td></tr>')
+    cells = ''.join(
+        f'<td><span class="badge {esc(reports[t]["status"].get(rid, "skip"))}">{esc(reports[t]["status"].get(rid, "skip"))}</span></td>'
+        for t in targets if t in reports
+    )
+    s.append(f'<tr><td class="rule">{esc(rid)}</td>{cells}</tr>')
+s.append('</table>')
+s.append('</body></html>')
+open(os.path.join(out, "index.html"), "w").write("\n".join(s))
+
+# ---- README.md ----
+md = ['# Example reports', '',
+      f'Latest validation run of all 4 reference targets (mode: {mode or "?"}, date: {date}).',
+      'Consult directly — no need to run anything. Regenerate after a run with `targets/collect-reports.sh`.', '',
+      '| target | score | pass | warning | fail | error | skip |', '|--------|-------|------|---------|------|-------|------|']
+for r in rows:
+    md.append(f'| [{r["target"]}]({r["target"]}/report.html) | {r["score"]} | {r["pass"]} | {r["warning"]} | {r["fail"]} | {r["error"]} | {r["skip"]} |')
+md += ['', 'See [index.html](index.html) for the full rules × targets matrix (one row per rule, one column per target).',
+       '', 'Per target: `report.html` (human-readable, light/dark auto) and `report.json` (machine-readable).']
+open(os.path.join(out, "README.md"), "w").write("\n".join(md) + "\n")
+print("docs/reports regenerated:", ", ".join(f"{t}={next(r['score'] for r in rows if r['target']==t)}" for t in targets if t in reports))
+PY
