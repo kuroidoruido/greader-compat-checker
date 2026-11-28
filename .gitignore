@@ -1,1 +1,6 @@
 /target
+
+# Orchestrateurs de cibles : états, rapports et logs de runs
+targets/*/.state-*.env
+targets/*/reports/
+targets/logs/
