@@ -4,7 +4,7 @@
 //!   [--prefix <path>] [--fixture-port <p>] [--fixture-host <host>]
 //!   [--refresh-timeout <s>] [--filter <rule-id>...] [--quick]
 //!   [--tolerant|--strict] [--report-dir <dir>] [--format json,html,console]
-//!   [--label <name>]
+//!   [--label <name>] [-h|--help] [-v|--version]
 //!
 //! Exit codes: 0 = all base rules pass, 1 = at least one fail/error,
 //! 2 = server unreachable, 3 = setup impossible via GReader.
@@ -30,9 +30,30 @@ struct Args {
     label: Option<String>,
 }
 
-fn parse_args() -> Result<Args, String> {
+/// What the CLI should do after parsing.
+#[derive(Debug)]
+enum Cli {
+    Run(Box<Args>),
+    Help,
+    Version,
+}
+
+fn parse_args() -> Result<Cli, String> {
     let argv: Vec<String> = std::env::args().skip(1).collect();
-    parse_args_from(&argv)
+    parse_cli(&argv)
+}
+
+/// Parse CLI args into a `Cli` action. `-h`/`--help` and `-v`/`--version` short-circuit
+/// (they work even without the otherwise-required --base-url/--user/--password).
+fn parse_cli(input: &[String]) -> Result<Cli, String> {
+    for a in input {
+        match a.as_str() {
+            "-h" | "--help" => return Ok(Cli::Help),
+            "-v" | "--version" => return Ok(Cli::Version),
+            _ => {}
+        }
+    }
+    parse_args_from(input).map(|a| Cli::Run(Box::new(a)))
 }
 
 /// Parse CLI args (already split into items). `--opt=value` is normalized to `--opt value`
@@ -105,10 +126,6 @@ fn parse_args_from(input: &[String]) -> Result<Args, String> {
                     .collect()
             }
             "--label" => a.label = Some(take(&mut i)?),
-            "-h" | "--help" => {
-                println!("{}", help());
-                exit(0);
-            }
             other => return Err(format!("unknown argument: {other}")),
         }
         i += 1;
@@ -119,28 +136,54 @@ fn parse_args_from(input: &[String]) -> Result<Args, String> {
     Ok(a)
 }
 
+fn version() -> String {
+    format!("greader-compat-checker {}", env!("CARGO_PKG_VERSION"))
+}
+
 fn help() -> String {
-    "greader-compat-checker --base-url <url> --user <u> --password <p> [options]\n\
-     \n\
-     Options:\n\
-     \x20 --prefix <path>           GReader path prefix (auto-detected by probing if omitted)\n\
-     \x20 --fixture-port <p>        fixture server port (default 0 = random free port)\n\
-     \x20 --fixture-host <host>     address the TARGET uses to reach fixtures (default host.docker.internal)\n\
-     \x20 --refresh-timeout <s>     max wait for the target to fetch fixture items (default 900)\n\
-     \x20 --filter <id[,id...]>     run only these rule ids (e.g. --filter AUTH-01,SUBS-04)\n\
-     \x20 --quick                   skip rules needing a second feed refresh\n\
-     \x20 --tolerant | --strict     strict turns warnings into failures (default tolerant)\n\
-     \x20 --report-dir <dir>        where reports are written (default ./greader-report-<ts>)\n\
-     \x20 --format json,html,console\n\
-     \x20 --label <name>            label shown in the report\n\
-     \n\
-     Exit codes: 0 ok, 1 failures, 2 server unreachable, 3 setup impossible via GReader."
-        .to_string()
+    format!(
+        "greader-compat-checker {ver}\n\
+         \n\
+         Autonomous black-box conformance checker for the Google Reader (GReader) API.\n\
+         \n\
+         Usage:\n\
+         \x20 greader-compat-checker --base-url <url> --user <u> --password <p> [options]\n\
+         \n\
+         Options:\n\
+         \x20 --prefix <path>           GReader path prefix (auto-detected by probing if omitted)\n\
+         \x20 --fixture-port <p>        fixture server port (default 0 = random free port)\n\
+         \x20 --fixture-host <host>     address the TARGET uses to reach fixtures (default host.docker.internal)\n\
+         \x20 --refresh-timeout <s>     max wait for the target to fetch fixture items (default 900)\n\
+         \x20 --filter <id[,id...]>     run only these rule ids or category prefixes (e.g. --filter AUTH-01,SUBS-04 or --filter AUTH)\n\
+         \x20 --quick                   skip rules needing a second feed refresh\n\
+         \x20 --tolerant | --strict     strict turns warnings into failures (default tolerant)\n\
+         \x20 --report-dir <dir>        where reports are written (default ./greader-report-<ts>)\n\
+         \x20 --format json,html,console  output formats (default all three)\n\
+         \x20 --label <name>            label shown in the report\n\
+         \x20 -h, --help                show this help and exit\n\
+         \x20 -v, --version             show version and exit\n\
+         \n\
+         Exit codes: 0 = all base rules pass (warnings/skips don't count), 1 = at least one\n\
+         \x20 fail/error, 2 = server unreachable, 3 = setup impossible via GReader.\n\
+         \n\
+         Example:\n\
+         \x20 greader-compat-checker --base-url http://127.0.0.1:8080 --user admin \\\n\
+         \x20   --password s3cret --filter AUTH",
+        ver = env!("CARGO_PKG_VERSION")
+    )
 }
 
 fn main() {
     let args = match parse_args() {
-        Ok(a) => a,
+        Ok(Cli::Run(a)) => *a,
+        Ok(Cli::Help) => {
+            println!("{}", help());
+            exit(0);
+        }
+        Ok(Cli::Version) => {
+            println!("{}", version());
+            exit(0);
+        }
         Err(e) => {
             eprintln!("{e}");
             exit(2);
@@ -304,5 +347,44 @@ mod tests {
         let mut v = base();
         v.push("--label");
         assert!(args(&v).unwrap_err().contains("missing value"));
+    }
+
+    #[test]
+    fn help_and_version_shortcircuit_without_required_args() {
+        for flag in ["-h", "--help"] {
+            assert!(matches!(parse_cli(&[flag.to_string()]), Ok(Cli::Help)));
+        }
+        for flag in ["-v", "--version"] {
+            assert!(matches!(parse_cli(&[flag.to_string()]), Ok(Cli::Version)));
+        }
+        // they win even mixed with other flags / missing required args
+        assert!(matches!(
+            parse_cli(&["--quick".to_string(), "--version".to_string()]),
+            Ok(Cli::Version)
+        ));
+        // a normal invocation still parses to Run
+        let v: Vec<String> = base().iter().map(|s| s.to_string()).collect();
+        assert!(matches!(parse_cli(&v), Ok(Cli::Run(_))));
+    }
+
+    #[test]
+    fn version_string_is_name_plus_crate_version() {
+        assert_eq!(
+            version(),
+            format!("greader-compat-checker {}", env!("CARGO_PKG_VERSION"))
+        );
+    }
+
+    #[test]
+    fn help_text_is_standard() {
+        let h = help();
+        assert!(h.contains("Usage:"));
+        assert!(h.contains("greader-compat-checker"));
+        assert!(h.contains(env!("CARGO_PKG_VERSION")));
+        assert!(h.contains("-h, --help"));
+        assert!(h.contains("-v, --version"));
+        assert!(h.contains("--base-url"));
+        assert!(h.contains("Exit codes:"));
+        assert!(h.contains("Example:"));
     }
 }

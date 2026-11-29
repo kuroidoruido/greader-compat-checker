@@ -22,7 +22,12 @@ greader-compat-checker --base-url <url> --user <u> --password <p> [options]
 --report-dir <dir>        where report.json / report.html are written (default ./report)
 --format json,html,console
 --label "My Server"       name shown in the reports
+-h, --help                show the full help and exit (code 0)
+-v, --version             show "greader-compat-checker <version>" and exit (code 0)
 ```
+
+`-h`/`--help` and `-v`/`--version` short-circuit: they work even without the otherwise
+required `--base-url`/`--user`/`--password`, and win when mixed with other flags.
 
 ### Exit codes
 

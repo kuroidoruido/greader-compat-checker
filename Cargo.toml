@@ -1,6 +1,6 @@
 [package]
 name = "greader-compat-checker"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Autonomous black-box conformance test suite for the Google Reader (GReader) API"
 license = "MIT"
