@@ -59,7 +59,10 @@ pub fn run_rule(ctx: &mut Ctx, rule: &Rule) -> RuleResult {
             rule_id: res.rule_id,
             category: res.category,
             status: Status::Fail,
-            detail: format!("not implemented (endpoint absent: 404) — was: {}", res.detail),
+            detail: format!(
+                "not implemented (endpoint absent: 404) — was: {}",
+                res.detail
+            ),
             divergence: None,
         };
     }
@@ -228,5 +231,15 @@ mod tests {
         assert!(is_absent_body("[]"));
         assert!(is_absent_body("  []\n"));
         assert!(!is_absent_body("{\"a\":1}"));
+    }
+
+    #[test]
+    fn not_implemented_is_a_fail_with_comment() {
+        let rule = crate::rules::rule_by_id("AUTH-01").unwrap();
+        let r = not_implemented(rule, "endpoint absent: 404");
+        assert_eq!(r.status, crate::report::Status::Fail);
+        assert_eq!(r.rule_id, "AUTH-01");
+        assert_eq!(r.detail, "not implemented (endpoint absent: 404)");
+        assert!(r.divergence.is_none());
     }
 }

@@ -13,6 +13,7 @@ use greader_compat_checker::run;
 use std::path::PathBuf;
 use std::process::exit;
 
+#[derive(Debug)]
 struct Args {
     base_url: Option<String>,
     user: Option<String>,
@@ -30,6 +31,13 @@ struct Args {
 }
 
 fn parse_args() -> Result<Args, String> {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    parse_args_from(&argv)
+}
+
+/// Parse CLI args (already split into items). `--opt=value` is normalized to `--opt value`
+/// (split on the FIRST '=' only, so values may contain '=').
+fn parse_args_from(input: &[String]) -> Result<Args, String> {
     let mut a = Args {
         base_url: None,
         user: None,
@@ -45,17 +53,17 @@ fn parse_args() -> Result<Args, String> {
         formats: vec!["json".into(), "html".into(), "console".into()],
         label: None,
     };
-    let _argv: Vec<String> = std::env::args().skip(1).collect();
     // normalize --opt=value into --opt value
     let mut argv: Vec<String> = Vec::new();
-    for a in std::env::args().skip(1) {
-        if let Some(eq) = a.find('=')
-            && a.starts_with("--") {
-                argv.push(a[..eq].to_string());
-                argv.push(a[eq + 1..].to_string());
-                continue;
-            }
-        argv.push(a);
+    for arg0 in input {
+        if let Some(eq) = arg0.find('=')
+            && arg0.starts_with("--")
+        {
+            argv.push(arg0[..eq].to_string());
+            argv.push(arg0[eq + 1..].to_string());
+            continue;
+        }
+        argv.push(arg0.clone());
     }
     let mut i = 0;
     while i < argv.len() {
@@ -207,11 +215,94 @@ fn detect_prefix(base_url: &str, user: &str, password: &str) -> String {
     for c in candidates {
         let url = format!("{}{c}/accounts/ClientLogin", base_url.trim_end_matches('/'));
         if let Ok(r) = client.post_form_raw(&url, &[("Email", user), ("Passwd", password)])
-            && r.status != 404 && r.status != 000 {
-                println!("[checker] auto-detected prefix: '{c}'");
-                return c.to_string();
-            }
+            && r.status != 404
+            && r.status != 000
+        {
+            println!("[checker] auto-detected prefix: '{c}'");
+            return c.to_string();
+        }
     }
     eprintln!("[checker] prefix auto-detection failed, using root");
     String::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(v: &[&str]) -> Result<Args, String> {
+        parse_args_from(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    fn base() -> Vec<&'static str> {
+        vec!["--base-url", "http://x", "--user", "u", "--password", "p"]
+    }
+
+    #[test]
+    fn required_args_enforced() {
+        assert!(args(&["--base-url", "http://x", "--user", "u"]).is_err());
+        assert!(args(&[]).is_err());
+        let a = args(&base()).unwrap();
+        assert_eq!(a.base_url.as_deref(), Some("http://x"));
+        assert_eq!(a.refresh_timeout, 900);
+        assert!(!a.quick && !a.strict);
+        assert!(a.filter.is_empty());
+        assert_eq!(a.formats, ["json", "html", "console"]);
+    }
+
+    #[test]
+    fn opt_equals_form_and_value_containing_equals() {
+        let mut v = base();
+        v.push("--label=a=b");
+        let a = args(&v).unwrap();
+        assert_eq!(a.label.as_deref(), Some("a=b"));
+        let a = args(&["--base-url=http://y", "--user=u", "--password=p"]).unwrap();
+        assert_eq!(a.base_url.as_deref(), Some("http://y"));
+    }
+
+    #[test]
+    fn filter_splits_on_comma_and_trims() {
+        let mut v = base();
+        v.push("--filter");
+        v.push("AUTH-01, STREAM-02 ,,");
+        let a = args(&v).unwrap();
+        assert_eq!(
+            a.filter,
+            vec!["AUTH-01".to_string(), "STREAM-02".to_string()]
+        );
+    }
+
+    #[test]
+    fn flags_and_numeric_options() {
+        let mut v = base();
+        v.extend([
+            "--quick",
+            "--strict",
+            "--fixture-port",
+            "8080",
+            "--prefix",
+            "/greader",
+        ]);
+        let a = args(&v).unwrap();
+        assert!(a.quick && a.strict);
+        assert_eq!(a.fixture_port, 8080);
+        assert_eq!(a.prefix, "/greader");
+    }
+
+    #[test]
+    fn unknown_arg_and_bad_number_are_errors() {
+        let mut v = base();
+        v.push("--nope");
+        assert!(args(&v).unwrap_err().contains("unknown argument"));
+        let mut v = base();
+        v.extend(["--fixture-port", "abc"]);
+        assert!(args(&v).unwrap_err().contains("bad --fixture-port"));
+    }
+
+    #[test]
+    fn missing_value_is_an_error() {
+        let mut v = base();
+        v.push("--label");
+        assert!(args(&v).unwrap_err().contains("missing value"));
+    }
 }

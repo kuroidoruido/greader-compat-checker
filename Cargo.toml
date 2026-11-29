@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2024"
 description = "Autonomous black-box conformance test suite for the Google Reader (GReader) API"
 license = "MIT"
+repository = "https://github.com/kuroidoruido/greader-compat-checker"
+readme = "README.md"
+# the published crate only needs src/ + Cargo files + README; docs/ and targets/
+# (docker orchestrators, example reports) stay in the git repo only
+exclude = ["/.github", "/docs", "/targets"]
 
 [lib]
 name = "greader_compat_checker"

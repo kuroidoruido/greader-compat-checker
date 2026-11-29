@@ -1,8 +1,6 @@
 //! streams category: stream/items/ids and stream/contents semantics.
 
-use super::{
-    Ctx, err, fail, long_to_decimal, pass, stream_contents, stream_ids, warn,
-};
+use super::{Ctx, err, fail, long_to_decimal, pass, stream_contents, stream_ids, warn};
 use crate::fixtures::BASE_TS;
 use crate::rules::Rule;
 use std::collections::HashSet;
@@ -132,10 +130,10 @@ fn s04(ctx: &mut Ctx, rule: &Rule) -> super::RuleResult {
         if let (Some(id), Some(p)) = (
             it.get("id").and_then(|x| x.as_str()),
             it.get("published").and_then(|x| x.as_i64()),
-        )
-            && let Some(dec) = long_to_decimal(id) {
-                pubmap.insert(dec, p);
-            }
+        ) && let Some(dec) = long_to_decimal(id)
+        {
+            pubmap.insert(dec, p);
+        }
     }
     if pubmap.is_empty() {
         return err(rule, "no items in contents to map timestamps");
@@ -623,5 +621,3 @@ fn s15(ctx: &mut Ctx, rule: &Rule) -> super::RuleResult {
         Err(e) => err(rule, e),
     }
 }
-
-

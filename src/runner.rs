@@ -90,7 +90,10 @@ pub fn run(cfg: Config) -> Result<(Report, i32), String> {
     let second = if !cfg.quick && seed.is_some() {
         fixtures.publish_new_items();
         let expect = ITEMS_PER_FEED * 3 + 1; // at least one new item after second refresh is enough
-        let seed_streams = seed.as_ref().map(|s| s.stream_ids.clone()).unwrap_or_default();
+        let seed_streams = seed
+            .as_ref()
+            .map(|s| s.stream_ids.clone())
+            .unwrap_or_default();
         match poll_item_count(&client, expect, cfg.refresh_timeout) {
             Ok(ids) => Some(Seed {
                 stream_ids: seed_streams,
@@ -127,54 +130,8 @@ pub fn run(cfg: Config) -> Result<(Report, i32), String> {
         refresh_timeout: cfg.refresh_timeout,
         strict: cfg.strict,
     };
-    let selected: Vec<&crate::rules::Rule> = if cfg.filter.is_empty() {
-        RULES.iter().collect()
-    } else {
-        let mut out: Vec<&crate::rules::Rule> = Vec::new();
-        for f in &cfg.filter {
-            let f = f.trim();
-            if f.is_empty() {
-                continue;
-            }
-            if let Some(r) = rule_by_id(f) {
-                out.push(r); // exact rule id
-            } else {
-                // prefix match: --filter AUTH runs all AUTH-* rules
-                let m: Vec<&crate::rules::Rule> =
-                    RULES.iter().filter(|r| r.rule_id.starts_with(f)).collect();
-                if m.is_empty() {
-                    eprintln!("[checker] unknown rule id in --filter: {f}");
-                }
-                out.extend(m);
-            }
-        }
-        out
-    };
-
-    // Mutating rules (subscription edit, tag delete, edit-tag, mark-all-as-read)
-    // run LAST so read-only rules always see the freshly seeded state.
-    fn is_mutating(rule_id: &str) -> bool {
-        matches!(
-            rule_id,
-            "SUBS-05"
-                | "SUBS-06"
-                | "SUBS-07"
-                | "SUBS-08"
-                | "SUBS-13"
-                | "SUBS-14"
-                | "SUBS-16"
-                | "EDIT-01"
-                | "EDIT-02"
-                | "EDIT-03"
-                | "EDIT-04"
-                | "EDIT-05"
-                | "EDIT-06"
-                | "EDIT-08"
-                | "EDIT-09"
-                | "EDIT-10"
-        )
-    }
-    let mut selected = selected;
+    let mut selected = select_rules(&cfg.filter);
+    // Mutating rules run LAST so read-only rules always see the freshly seeded state.
     selected.sort_by_key(|r| is_mutating(r.rule_id) as u8); // stable: keeps table order within groups
 
     let mut results = Vec::new();
@@ -206,6 +163,57 @@ pub fn run(cfg: Config) -> Result<(Report, i32), String> {
         0
     };
     Ok((report, exit))
+}
+
+/// Select rules from `--filter` entries: an exact rule id ("AUTH-04") or a prefix
+/// ("AUTH" -> all AUTH-* rules). Empty filter selects everything. Unknown entries
+/// are reported on stderr and ignored.
+pub fn select_rules(filter: &[String]) -> Vec<&'static crate::rules::Rule> {
+    if filter.is_empty() {
+        return RULES.iter().collect();
+    }
+    let mut out: Vec<&'static crate::rules::Rule> = Vec::new();
+    for f in filter {
+        let f = f.trim();
+        if f.is_empty() {
+            continue;
+        }
+        if let Some(r) = rule_by_id(f) {
+            out.push(r); // exact rule id
+        } else {
+            // prefix match: --filter AUTH runs all AUTH-* rules
+            let m: Vec<&'static crate::rules::Rule> =
+                RULES.iter().filter(|r| r.rule_id.starts_with(f)).collect();
+            if m.is_empty() {
+                eprintln!("[checker] unknown rule id in --filter: {f}");
+            }
+            out.extend(m);
+        }
+    }
+    out
+}
+
+/// Mutating rules (subscription edit, tag delete, edit-tag, mark-all-as-read).
+pub fn is_mutating(rule_id: &str) -> bool {
+    matches!(
+        rule_id,
+        "SUBS-05"
+            | "SUBS-06"
+            | "SUBS-07"
+            | "SUBS-08"
+            | "SUBS-13"
+            | "SUBS-14"
+            | "SUBS-16"
+            | "EDIT-01"
+            | "EDIT-02"
+            | "EDIT-03"
+            | "EDIT-04"
+            | "EDIT-05"
+            | "EDIT-06"
+            | "EDIT-08"
+            | "EDIT-09"
+            | "EDIT-10"
+    )
 }
 
 fn meta(cfg: &Config, _n: usize) -> Meta {
@@ -306,21 +314,22 @@ fn poll_item_count(
             ],
         )?;
         if r.status == 200
-            && let Ok(v) = r.json() {
-                let ids: Vec<String> = v
-                    .get("itemRefs")
-                    .and_then(|x| x.as_array())
-                    .map(|a| {
-                        a.iter()
-                            .filter_map(|x| x.get("id").and_then(|i| i.as_str()).map(String::from))
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                if ids.len() >= expect {
-                    return Ok(ids);
-                }
-                eprintln!("[checker] waiting for items: {}/{expect}", ids.len());
+            && let Ok(v) = r.json()
+        {
+            let ids: Vec<String> = v
+                .get("itemRefs")
+                .and_then(|x| x.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.get("id").and_then(|i| i.as_str()).map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default();
+            if ids.len() >= expect {
+                return Ok(ids);
             }
+            eprintln!("[checker] waiting for items: {}/{expect}", ids.len());
+        }
         if start.elapsed() >= timeout {
             return Err(format!(
                 "refresh timeout ({refresh_timeout}s) waiting for {expect} items"
@@ -335,5 +344,97 @@ fn short(s: &str, n: usize) -> String {
         format!("{}…", &s[..n])
     } else {
         s.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filter_empty_selects_all_rules() {
+        assert_eq!(select_rules(&[]).len(), RULES.len());
+    }
+
+    #[test]
+    fn filter_exact_rule_id() {
+        let s = select_rules(&["AUTH-04".to_string()]);
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].rule_id, "AUTH-04");
+    }
+
+    #[test]
+    fn filter_prefix_selects_whole_category() {
+        let s = select_rules(&["STREAM".to_string()]);
+        assert!(s.len() >= 15);
+        assert!(s.iter().all(|r| r.rule_id.starts_with("STREAM")));
+    }
+
+    #[test]
+    fn filter_unknown_yields_nothing() {
+        assert!(select_rules(&["NOPE".to_string()]).is_empty());
+        // lowercase does not prefix-match (ids are uppercase)
+        assert!(select_rules(&["auth".to_string()]).is_empty());
+    }
+
+    #[test]
+    fn filter_trims_and_skips_empty_entries() {
+        // comma-splitting happens in the CLI parser; select_rules trims each entry
+        let s = select_rules(&[
+            "  AUTH-01 ".to_string(),
+            String::new(),
+            "SUBS-11".to_string(),
+        ]);
+        let ids: Vec<_> = s.iter().map(|r| r.rule_id).collect();
+        assert_eq!(ids, vec!["AUTH-01", "SUBS-11"]);
+    }
+
+    #[test]
+    fn mutating_rules_sort_last_and_stable() {
+        let mut sel = select_rules(&[
+            "EDIT-01".to_string(),
+            "AUTH-01".to_string(),
+            "SUBS-05".to_string(),
+            "AUTH-02".to_string(),
+        ]);
+        sel.sort_by_key(|r| is_mutating(r.rule_id) as u8);
+        let ids: Vec<_> = sel.iter().map(|r| r.rule_id).collect();
+        // non-mutating first (original relative order), then mutating (original order)
+        assert_eq!(ids, vec!["AUTH-01", "AUTH-02", "EDIT-01", "SUBS-05"]);
+    }
+
+    #[test]
+    fn mutating_list_covers_all_edit_rules_and_subs_writes() {
+        for r in RULES.iter().filter(|r| r.rule_id.starts_with("EDIT-")) {
+            // EDIT-07 only checks that unknown tags are ignored: no state change
+            if r.rule_id == "EDIT-07" {
+                assert!(!is_mutating(r.rule_id));
+            } else {
+                assert!(is_mutating(r.rule_id), "{} should be mutating", r.rule_id);
+            }
+        }
+        for id in [
+            "SUBS-05", "SUBS-06", "SUBS-07", "SUBS-08", "SUBS-13", "SUBS-14", "SUBS-16",
+        ] {
+            assert!(is_mutating(id), "{id} should be mutating");
+        }
+        assert!(!is_mutating("AUTH-01"));
+        assert!(!is_mutating("STREAM-01"));
+        assert!(!is_mutating("SUBS-01"));
+    }
+
+    #[test]
+    fn now_iso_is_utc_timestamp_shape() {
+        let s = now_iso();
+        assert_eq!(s.len(), 20);
+        assert_eq!(&s[4..5], "-");
+        assert_eq!(&s[7..8], "-");
+        assert_eq!(&s[10..11], "T");
+        assert_eq!(&s[13..14], ":");
+        assert_eq!(&s[16..17], ":");
+        assert_eq!(&s[19..20], "Z");
+        assert!(s[..4].parse::<u32>().unwrap() >= 2024);
+        let month = s[5..7].parse::<u32>().unwrap();
+        assert!((1..=12).contains(&month));
     }
 }

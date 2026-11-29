@@ -19,9 +19,44 @@ tool names — all of that lives in `targets/`.
 
 ```bash
 cargo build --release          # binary: target/release/greader-compat-checker
-cargo test                     # unit tests (parsing, id forms, fixtures, rule table)
-cargo clippy --all-targets      # clean (0 warnings)
+cargo test                     # unit tests (CLI parsing, rule filter, reports, fixtures, id forms, rule table)
+cargo clippy --all-targets -- -D warnings   # CI treats warnings as errors
+cargo fmt --all -- --check     # CI enforces formatting
 ```
+
+### CI & publishing to crates.io
+
+`.github/workflows/ci.yml` runs on every PR and every push to `main`:
+
+- **PRs and pushes — `validate` job**: `cargo fmt --check`, `cargo clippy --all-targets
+  --release -- -D warnings`, `cargo test --release`, `cargo build --release`, and a
+  local `cargo package` check (builds the `.crate`, no upload, no token needed).
+- **Push to `main` only — `publish` job** (skipped on PRs via `if:`): runs after
+  `validate` succeeds and executes `cargo publish --locked` with the
+  `CARGO_REGISTRY_TOKEN` repository secret.
+
+One-time setup:
+
+1. crates.io → Account Settings → API Tokens → new token with the **publish** scope.
+2. GitHub → repo → Settings → Secrets and variables → Actions → new repository secret
+   `CARGO_REGISTRY_TOKEN` containing that token.
+3. Before each release push, bump `version` in `Cargo.toml` — crates.io rejects a
+   version that is already published.
+
+The published crate contains only `src/`, `Cargo.toml`, `Cargo.lock` and this README
+(`docs/` and `targets/` are excluded via `exclude` in `Cargo.toml`). The crate name
+`greader-compat-checker` was free on crates.io at the time of writing.
+
+**Security policy of the workflow: every action is pinned to a full commit SHA**
+(never a mutable tag). Actions used: first-party `actions/checkout` and
+`actions/cache`, plus `dtolnay/rust-toolchain` (third-party — GitHub ships no
+first-party `actions/setup-rust`) pinned to its `v1` commit SHA; the alternative
+would be a plain `rustup` run step. `Swatinem/rust-cache` is deliberately not used:
+the built-in `actions/cache` does the same job. Both jobs run with
+`permissions: contents: read`, and `CARGO_REGISTRY_TOKEN` is exposed only to the
+single `cargo publish` step's environment, which runs no third-party action — so
+the secret is never visible to third-party code. If you change an action, re-pin
+it to a commit SHA.
 
 ### Run the checker directly (server already up)
 

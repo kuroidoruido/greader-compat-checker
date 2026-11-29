@@ -580,9 +580,11 @@ fn subs_12(ctx: &Ctx, rule: &Rule) -> super::RuleResult {
         .client
         .get("/reader/api/0/unread-count", &[("output", "json")]);
     if let Ok(a) = &r_all
-        && a.status == 200 && super::is_absent_body(&a.body) {
-            return absent_not_impl(rule, "unread-count");
-        }
+        && a.status == 200
+        && super::is_absent_body(&a.body)
+    {
+        return absent_not_impl(rule, "unread-count");
+    }
     match (r_all, r_def) {
         (Ok(a), Ok(d)) if a.status == 200 && d.status == 200 => {
             let na = a

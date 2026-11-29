@@ -117,7 +117,11 @@ impl Client {
 
     /// Raw GET (no auth header). `query` may contain repeated keys.
     pub fn get_raw(&self, url: &str, query: &[(&str, &str)]) -> Result<Response, String> {
-        self.call_t(|| self.with_query(self.agent.get(url), query).call().map_err(Box::new))
+        self.call_t(|| {
+            self.with_query(self.agent.get(url), query)
+                .call()
+                .map_err(Box::new)
+        })
     }
 
     /// Raw POST form (no auth header). `form` may contain repeated keys.
@@ -136,7 +140,8 @@ impl Client {
             self.agent
                 .post(url)
                 .set("Content-Type", content_type)
-                .send_string(body).map_err(Box::new)
+                .send_string(body)
+                .map_err(Box::new)
         })
     }
 
@@ -156,13 +161,18 @@ impl Client {
         self.call_t(|| {
             self.with_query(self.agent.get(&self.url(path)), query)
                 .set("Authorization", &auth)
-                .call().map_err(Box::new)
+                .call()
+                .map_err(Box::new)
         })
     }
 
     /// GET without Authorization header (for AUTH-09/AUTH-11 checks).
     pub fn get_noauth(&self, path: &str, query: &[(&str, &str)]) -> Result<Response, String> {
-        self.call_t(|| self.with_query(self.agent.get(&self.url(path)), query).call().map_err(Box::new))
+        self.call_t(|| {
+            self.with_query(self.agent.get(&self.url(path)), query)
+                .call()
+                .map_err(Box::new)
+        })
     }
 
     /// POST form on a GReader path with Authorization header and T token appended.
@@ -184,7 +194,8 @@ impl Client {
         self.call_t(|| {
             self.with_query(self.agent.post(&self.url(path)), query)
                 .set("Authorization", &auth)
-                .send_form(&refs).map_err(Box::new)
+                .send_form(&refs)
+                .map_err(Box::new)
         })
     }
 
@@ -199,7 +210,8 @@ impl Client {
         self.call_t(|| {
             self.with_query(self.agent.post(&self.url(path)), query)
                 .set("Authorization", &auth)
-                .send_form(form).map_err(Box::new)
+                .send_form(form)
+                .map_err(Box::new)
         })
     }
 
@@ -213,7 +225,12 @@ impl Client {
             all.push(((*k).to_string(), (*v).to_string()));
         }
         let refs: Vec<(&str, &str)> = all.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-        self.call_t(|| self.agent.post(&self.url(path)).send_form(&refs).map_err(Box::new))
+        self.call_t(|| {
+            self.agent
+                .post(&self.url(path))
+                .send_form(&refs)
+                .map_err(Box::new)
+        })
     }
 
     /// POST raw body with Authorization header (subscription/import); T in query.
@@ -233,7 +250,8 @@ impl Client {
                 .post(&url)
                 .set("Authorization", &auth)
                 .set("Content-Type", content_type)
-                .send_string(body).map_err(Box::new)
+                .send_string(body)
+                .map_err(Box::new)
         })
     }
 
@@ -243,7 +261,8 @@ impl Client {
             self.agent
                 .get(url)
                 .set("Authorization", auth_value)
-                .call().map_err(Box::new)
+                .call()
+                .map_err(Box::new)
         })
     }
 
@@ -253,7 +272,8 @@ impl Client {
             self.agent
                 .get(url)
                 .set("authorization", auth_value)
-                .call().map_err(Box::new)
+                .call()
+                .map_err(Box::new)
         })
     }
 
@@ -269,7 +289,8 @@ impl Client {
                 .get(url)
                 .set("Authorization", auth_value)
                 .set("If-None-Match", inm)
-                .call().map_err(Box::new)
+                .call()
+                .map_err(Box::new)
         })
     }
 
@@ -286,7 +307,8 @@ impl Client {
                 .post(url)
                 .set("Authorization", auth_value)
                 .set("Content-Type", content_type)
-                .send_string(body).map_err(Box::new)
+                .send_string(body)
+                .map_err(Box::new)
         })
     }
 
@@ -411,6 +433,30 @@ mod tests {
     fn urlencode_specials() {
         assert_eq!(urlencode("a b&c=d"), "a%20b%26c%3Dd");
         assert_eq!(urlencode("user/-/state"), "user%2F-%2Fstate");
+    }
+
+    #[test]
+    fn response_header_lookup_is_case_insensitive() {
+        let r = Response {
+            status: 200,
+            headers: vec![("Content-Type".into(), "application/json".into())],
+            body: "{}".into(),
+        };
+        assert_eq!(r.header("content-type"), Some("application/json"));
+        assert_eq!(r.content_type(), Some("application/json"));
+        assert_eq!(r.header("x-missing"), None);
+    }
+
+    #[test]
+    fn response_json_error_mentions_body() {
+        let r = Response {
+            status: 200,
+            headers: vec![],
+            body: "not json".into(),
+        };
+        let e = r.json().unwrap_err();
+        assert!(e.contains("invalid JSON body"));
+        assert!(e.contains("not json"));
     }
 
     #[test]

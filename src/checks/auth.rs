@@ -362,7 +362,8 @@ fn auth_13(ctx: &mut Ctx, rule: &Rule) -> super::RuleResult {
         Ok(r) if r.status == 401 => warn(
             rule,
             "DIV-06",
-            "write with valid header but T=x -> 401 (server requires T on POST and ignores header)".to_string(),
+            "write with valid header but T=x -> 401 (server requires T on POST and ignores header)"
+                .to_string(),
         ),
         Ok(r) => fail(
             rule,
