@@ -1,0 +1,5 @@
+# GitHub Pages (Jekyll) configuration for the project documentation.
+# Deployed by .github/workflows/pages.yml (source: GitHub Actions).
+title: greader-compat-checker
+description: Autonomous black-box conformance test suite for the Google Reader (GReader) API
+theme: jekyll-theme-cayman

@@ -1,3 +1,8 @@
+---
+layout: default
+title: Known divergences
+---
+
 # Known divergences between GReader-compatible servers
 
 A divergence is an observable behavior that differs between servers. For each one, the

@@ -129,7 +129,9 @@ s.append('</body></html>')
 open(os.path.join(out, "index.html"), "w").write("\n".join(s))
 
 # ---- README.md ----
-md = ['# Example reports', '',
+# Jekyll front matter so GitHub Pages renders this file as a page
+md = ['---', 'layout: default', 'title: Example reports', '---', '',
+      '# Example reports', '',
       f'Latest validation run of all 4 reference targets (mode: {mode or "?"}, date: {date}).',
       'Consult directly — no need to run anything. Regenerate after a run with `targets/collect-reports.sh`.', '',
       '| target | score | pass | warning | fail | error | skip |', '|--------|-------|------|---------|------|-------|------|']

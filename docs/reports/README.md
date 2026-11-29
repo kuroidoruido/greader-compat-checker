@@ -1,3 +1,8 @@
+---
+layout: default
+title: Example reports
+---
+
 # Example reports
 
 Latest validation run of all 4 reference targets (mode: full, date: 2026-11-28T19:14:15Z).

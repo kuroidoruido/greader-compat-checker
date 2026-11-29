@@ -1,3 +1,8 @@
+---
+layout: default
+title: PLAN (original plan, FR)
+---
+
 Mission : construire `greader-compat-checker`, une testsuite de conformance AUTONOME pour l'API
 Google Reader (GReader), en Rust, publiée comme crate (lib + CLI). Elle teste N'IMPORTE QUEL
 serveur compatible GReader en boîte noire, en étant TOTALEMENT AGNOSTIQUE DES CIBLES :

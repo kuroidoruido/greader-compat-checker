@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | default: site.title }} &middot; {{ site.title }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <style>
+    nav.site-nav { margin-top: 1em; }
+    nav.site-nav a { color: #fff; margin-right: 1.1em; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    nav.site-nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <section class="page-header">
+    <h1 class="project-name">{{ site.title }}</h1>
+    <h2 class="project-tagline">{{ site.description }}</h2>
+    <nav class="site-nav">
+      <a href="{{ '/' | relative_url }}">Home</a>
+      <a href="{{ '/setup.html' | relative_url }}">Setup</a>
+      <a href="{{ '/usage.html' | relative_url }}">Usage</a>
+      <a href="{{ '/targets.html' | relative_url }}">Targets</a>
+      <a href="{{ '/rules.html' | relative_url }}">Rules</a>
+      <a href="{{ '/reports.html' | relative_url }}">Reports</a>
+      <a href="{{ '/ci.html' | relative_url }}">CI &amp; publishing</a>
+      <a href="{{ '/reports/' | relative_url }}">Example reports</a>
+      <a href="https://github.com/kuroidoruido/greader-compat-checker">GitHub</a>
+    </nav>
+  </section>
+  <section class="main-content">
+    {{ content }}
+  </section>
+  <footer class="site-footer">
+    <span class="site-footer-owner"><a href="https://github.com/kuroidoruido/greader-compat-checker">{{ site.title }}</a></span>
+    <span class="site-footer-credits">Docs built from <code>docs/</code> by GitHub Pages &middot; <a href="{{ '/PLAN.html' | relative_url }}">PLAN</a> &middot; <a href="{{ '/tables/rules.csv' | relative_url }}">rules.csv</a> &middot; <a href="{{ '/tables/divergences.html' | relative_url }}">divergences</a></span>
+  </footer>
+</body>
+</html>

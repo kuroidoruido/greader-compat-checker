@@ -1,3 +1,8 @@
+---
+layout: default
+title: Cross-source conflicts
+---
+
 # Cross-source conflicts and decisions
 
 Per PLAN §5.1: every contradiction found while crossing the sources (davd.io retro-spec,
